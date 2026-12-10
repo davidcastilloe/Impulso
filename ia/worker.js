@@ -4,7 +4,7 @@
  * una propuesta de horario semanal. La clave de la IA vive aquí, nunca en la app.
  *
  * Variables del Worker (Settings → Variables and Secrets):
- *   GEMINI_API_KEY   (Secret)  clave de Google AI Studio
+ *   GEMINI_API_KEY   (Secret)  clave de Google AI Studio (AIza... o el formato nuevo AQ.Ab...)
  *   ALLOWED_ORIGINS  (Text)    https://davidcastilloe.github.io   (separar con comas si hay más)
  *   GEMINI_MODEL     (Text, opcional)  modelo de Gemini; por defecto gemini-flash-latest
  *
@@ -89,23 +89,26 @@ Responde solo con el JSON pedido.`;
       required: ['propuesta', 'resumen']
     };
 
+    // Sirve para claves antiguas (AIza...) y nuevas (AQ.Ab...): se envía en el encabezado
+    // y, si Google la rechaza, se reintenta como parámetro de la dirección.
+    const base = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
+    const peticion = JSON.stringify({
+      systemInstruction: { parts: [{ text: instrucciones }] },
+      contents: [{ role: 'user', parts: [{ text: datos }] }],
+      generationConfig: { temperature: 0.3, responseMimeType: 'application/json', responseSchema: esquema }
+    });
     let r;
     try {
-      r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'x-goog-api-key': env.GEMINI_API_KEY },
-        body: JSON.stringify({
-          systemInstruction: { parts: [{ text: instrucciones }] },
-          contents: [{ role: 'user', parts: [{ text: datos }] }],
-          generationConfig: { temperature: 0.3, responseMimeType: 'application/json', responseSchema: esquema }
-        })
-      });
+      r = await fetch(base, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': env.GEMINI_API_KEY }, body: peticion });
+      if (r.status === 401 || r.status === 403) {
+        r = await fetch(`${base}?key=${encodeURIComponent(env.GEMINI_API_KEY)}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: peticion });
+      }
     } catch (e) {
       return json({ error: 'No se pudo conectar con la IA' }, 502);
     }
     if (!r.ok) {
       const status = r.status;
-      return json({ error: status === 429 ? 'La IA alcanzó su límite de uso; intenta en unos minutos' : `La IA respondió con error ${status}` }, 502);
+      return json({ error: status === 429 ? 'La IA alcanzó su límite de uso; intenta en unos minutos' : (status === 401 || status === 403) ? 'La clave de la IA no fue aceptada (revisa GEMINI_API_KEY)' : status === 404 ? 'El modelo de IA no existe; revisa GEMINI_MODEL' : `La IA respondió con error ${status}` }, 502);
     }
     const g = await r.json().catch(() => null);
     const texto = g && g.candidates && g.candidates[0] && g.candidates[0].content && g.candidates[0].content.parts && g.candidates[0].content.parts.map((p) => p.text || '').join('');
