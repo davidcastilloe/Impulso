@@ -1,11 +1,15 @@
-# IMPULSO · App (Plan C)
+# IMPULSO · App (Plan B)
 
 **Organiza lo que importa. Cumple lo que te propones.**
 
 Aplicación web instalable (PWA) para fortalecer la autodisciplina y reducir la procrastinación.
 Proyecto académico de la materia Emprendedurismo · Carrera de Psicología · Facultad de Ciencias de la Salud · Universidad Privada Domingo Savio · La Paz, 2026.
 
-## Qué incluye (Plan C, sin inteligencia artificial)
+## Qué incluye
+
+**Plan B:** «Organizar mi semana»: la IA (Gemini, a través de un servicio en Cloudflare) propone día y hora para las tareas pendientes; el usuario ajusta y confirma. Sin conexión o sin IA configurada, propone por reglas. Configuración en [`ia/LEEME.md`](ia/LEEME.md).
+
+**Núcleo común (Plan C):**
 
 - Perfil local (los datos se guardan solo en el celular).
 - Hasta 8 áreas de responsabilidad con nombre y color propios.
@@ -48,5 +52,4 @@ En el primer ingreso, la pantalla del plan ofrece **Cargar ejemplo**. También e
 ## Siguientes etapas
 
 - Cuentas con correo y contraseña (Firebase).
-- Plan B: organizador de horarios con IA.
 - Plan A: chat de organización con IA y panel automático de uso (requiere app nativa para Android).

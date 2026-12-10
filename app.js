@@ -9,7 +9,9 @@
 (function () {
 
   /* ───────────────────────── Constantes ───────────────────────── */
-  const APP_VERSION = '1.0 · Plan C';
+  const APP_VERSION = '1.1 · Plan B';
+  // Dirección del servicio de IA (Cloudflare Worker). Se puede cambiar en Ajustes.
+  const AI_ENDPOINT_DEFAULT = '';
   const KEY = 'impulso.v1';
   const MAX_AREAS = 8;
   const AREA_COLORS = ['#223B82', '#0085C0', '#00A08C', '#5FAEC9', '#7A5AC8', '#D9822B', '#C2416B', '#6B7A99'];
@@ -60,7 +62,8 @@
     uso: sv('<rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/>'),
     ajustes: sv('<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>'),
     info: sv('<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/>'),
-    meta: sv('<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>')
+    meta: sv('<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>'),
+    ia: sv('<path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/>')
   };
 
   /* ───────────────────────── Utilidades ───────────────────────── */
@@ -90,7 +93,7 @@
     return {
       v: 1,
       profile: null,
-      settings: { notif: false, lead: 15, hours: [4, 4, 4, 4, 4, 3, 2], lastDaily: null },
+      settings: { notif: false, lead: 15, hours: [4, 4, 4, 4, 4, 3, 2], lastDaily: null, aiEndpoint: '', aiConsent: false, franja: 'tarde' },
       plan: { start: monthOf(today()), months: 1 },
       areas: [], goals: [], tasks: [], usage: [], moods: [], reviews: [], misses: [], notified: {}
     };
@@ -406,9 +409,12 @@
         ${bar(sw.pct, 'verde')}
         <div style="margin-top:10px">${areaBars(ws, addDays(ws, 6))}</div>
       </section>
+      ${orgPendCount() ? `<div class="banner info"><div><b>✦ Organiza tu semana</b><div class="small">Tienes ${orgPendCount()} ${orgPendCount() === 1 ? 'tarea sin día u hora' : 'tareas sin día u hora'}. La IA te propone un horario.</div></div><a class="btn small dark" href="#organizar">Organizar</a></div>` : ''}
       ${proximas(t)}
     </div>`;
   }
+
+  function orgPendCount() { return orgCandidates(orgDays(dow(today()) >= 5 ? 'proxima' : 'resto')).length; }
 
   function proximas(t) {
     const next = S.tasks.filter((x) => isOpen(x) && x.date && x.date > t && x.date <= addDays(t, 3)).sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : byTime(a, b))).slice(0, 5);
@@ -442,7 +448,7 @@
       <div class="cal-nav"><button class="icon-btn" data-a="go" data-to="#calendario-${view}-${prev}" aria-label="Anterior">${I.left}</button>
         <div class="t">${title}</div>
         <button class="icon-btn" data-a="go" data-to="#calendario-${view}-${next}" aria-label="Siguiente">${I.right}</button></div>
-      <div class="btn-row"><button class="btn small ghost" data-a="go" data-to="#calendario-${view}-${today()}">Hoy</button></div>
+      <div class="btn-row"><button class="btn small ghost" data-a="go" data-to="#calendario-${view}-${today()}">Hoy</button><a class="btn small dark" href="#organizar">✦ Organizar con IA</a></div>
       ${body}
       ${sinFecha()}
     </div>`;
@@ -675,6 +681,152 @@
     return items;
   }
 
+  /* ───────────────────────── Plan B: organizar la semana (IA o reglas) ───────────────────────── */
+  const FRANJAS = { manana: { l: 'Mañana', r: [7 * 60, 12 * 60] }, tarde: { l: 'Tarde', r: [14 * 60, 19 * 60] }, noche: { l: 'Noche', r: [19 * 60, 22 * 60 + 30] }, indistinto: { l: 'Cualquier hora', r: [8 * 60, 21 * 60] } };
+  const hm = (m) => `${pad(Math.floor(m / 60))}:${pad(m % 60)}`;
+  const aiEndpoint = () => (S.settings.aiEndpoint || AI_ENDPOINT_DEFAULT || '').trim().replace(/\/+$/, '');
+  let ORG = null;
+
+  function orgDays(rango) {
+    const t = today();
+    if (rango === 'proxima') { const ws = addDays(weekStart(t), 7); return [...Array(7)].map((_, i) => addDays(ws, i)); }
+    const desde = nowHM() > 20 * 60 && dow(t) < 6 ? addDays(t, 1) : t; // de noche, empieza mañana
+    return [...Array(7 - dow(desde))].map((_, i) => addDays(desde, i));
+  }
+  function orgCandidates(days) {
+    return S.tasks.filter((t) => isOpen(t) && (!t.date || t.date < today() || (days.includes(t.date) && !t.start)))
+      .sort((a, b) => (PRIOR[b.priority].w - PRIOR[a.priority].w) || ((a.due || '9') < (b.due || '9') ? -1 : 1));
+  }
+  function busyFor(d, skipIds) {
+    return tasksOn(d).filter((t) => t.start && !skipIds.has(t.id)).map((t) => [toMin(t.start), toMin(t.start) + (Number(t.est) || 30)]);
+  }
+  function findSlot(est, franja, busy) {
+    const order = [...new Set([franja, 'tarde', 'manana', 'noche'])];
+    for (const k of order) {
+      const [a, b] = FRANJAS[k].r;
+      for (let m = a; m + est <= b; m += 15) {
+        if (!busy.some(([x, y]) => m < y && m + est > x)) return m;
+      }
+    }
+    return null;
+  }
+  // Organizador sin IA: reparte por fecha límite, prioridad y horas libres, y busca hora libre en la franja preferida.
+  function rulesProposal(cands, days, franja) {
+    const items = cands.map((t) => ({ key: t.id, taskId: t.id, est: t.est, priority: t.priority, due: t.due }));
+    const dates = proposeSchedule(items, days);
+    const skip = new Set(cands.map((t) => t.id));
+    const busy = {};
+    days.forEach((d) => { busy[d] = busyFor(d, skip); });
+    return cands.map((t) => {
+      const d = dates[t.id];
+      const est = Number(t.est) || 30;
+      let m = findSlot(est, franja, busy[d]);
+      if (d === today() && m != null && m < nowHM()) {
+        const later = busy[d].concat([[0, nowHM() + 15]]);
+        m = findSlot(est, franja, later);
+      }
+      if (m != null) busy[d].push([m, m + est]);
+      return { id: t.id, date: d, start: m == null ? '' : hm(m), reason: t.due ? `Antes de su fecha límite (${fmtShort(t.due)}).` : (t.priority === 'alta' ? 'Prioridad alta: va primero.' : 'Ubicada donde tienes tiempo libre.') };
+    });
+  }
+
+  function vOrganizar() {
+    if (!ORG) ORG = { rango: dow(today()) >= 5 ? 'proxima' : 'resto', franja: S.settings.franja || 'tarde', excl: {}, prop: null, loading: false, error: '', resumen: '', fuente: '' };
+    const days = orgDays(ORG.rango);
+    const cands = orgCandidates(days);
+    const incl = cands.filter((t) => !ORG.excl[t.id]);
+    const ep = aiEndpoint();
+    const propById = {};
+    (ORG.prop || []).forEach((p) => { propById[p.id] = p; });
+    return `${header('Organizar mi semana', 'La IA propone; tú decides.', { back: true })}
+    <div class="content">
+      <section class="card form">
+        <div class="f"><b class="small">¿Qué días organizar?</b><div class="seg" role="radiogroup">${[['resto', 'Resto de esta semana'], ['proxima', 'Próxima semana']].map(([k, l]) => `<button type="button" role="radio" aria-checked="${ORG.rango === k}" class="${ORG.rango === k ? 'on' : ''}" data-a="orgRango" data-r="${k}">${l}</button>`).join('')}</div></div>
+        <div class="f"><b class="small">¿En qué momento del día prefieres trabajar?</b><div class="seg" role="radiogroup">${Object.entries(FRANJAS).map(([k, f]) => `<button type="button" role="radio" aria-checked="${ORG.franja === k}" class="${ORG.franja === k ? 'on' : ''}" data-a="orgFranja" data-f="${k}">${f.l}</button>`).join('')}</div></div>
+        <p class="small muted">Días: ${fmtShort(days[0])} al ${fmtShort(days[days.length - 1])} · horas libres: ${fmtDur(days.reduce((x, d) => x + availMin(d), 0))} (se cambian en Ajustes).</p>
+      </section>
+      <section class="card"><div class="card-head"><h3>Tareas por organizar</h3><span class="small muted">${incl.length} de ${cands.length}</span></div>
+        <p class="small muted">Tareas sin fecha, vencidas o sin hora en esos días. Desmarca las que no quieras mover.</p>
+        ${cands.length ? cands.map((t) => {
+          const a = areaById(t.areaId) || {};
+          return `<label class="decision" style="grid-template-columns:auto 1fr;display:grid;align-items:center;border-left:5px solid ${a.color || '#C1C0C0'}"><input type="checkbox" ${ORG.excl[t.id] ? '' : 'checked'} data-ch="orgIncl" data-id="${t.id}" style="width:20px;height:20px">
+            <span><b>${esc(t.title)}</b><span class="small muted" style="display:block">${esc(a.name || '')} · ${PRIOR[t.priority].l} · ${fmtDur(t.est || 30)}${t.due ? ' · límite ' + fmtShort(t.due) : ''}${t.date ? (t.date < today() ? ' · vencida' : ' · sin hora') : ' · sin fecha'}</span></span></label>`;
+        }).join('') : '<div class="banner ok small">No hay tareas pendientes por organizar en esos días.</div>'}
+      </section>
+      ${incl.length ? `<section class="card">
+        <div class="btn-row"><button class="btn dark" data-a="orgIA" ${ORG.loading ? 'disabled' : ''}>${ORG.loading ? 'Pensando…' : '✦ Proponer con IA'}</button><button class="btn ghost" data-a="orgReglas" ${ORG.loading ? 'disabled' : ''}>Proponer sin IA</button></div>
+        ${!ep ? '<p class="small muted" style="margin-top:8px">El asistente de IA aún no está conectado. Mientras tanto puedes usar el organizador sin IA.</p>' : '<p class="small muted" style="margin-top:8px">Se envían solo títulos, duraciones, prioridades, fechas límite y tus horas libres. No se envía tu nombre ni tu correo, y el servicio no guarda nada.</p>'}
+        ${ORG.error ? `<div class="banner aviso small" style="margin-top:8px">${esc(ORG.error)}</div>` : ''}
+      </section>` : ''}
+      ${ORG.prop ? `<section class="card"><div class="card-head"><h3>Propuesta ${ORG.fuente === 'ia' ? 'de la IA' : 'por reglas'}</h3><span class="tag ${ORG.fuente === 'ia' ? 'tarea' : ''}">${ORG.fuente === 'ia' ? 'IA' : 'Sin IA'}</span></div>
+        ${ORG.resumen ? `<p class="small">${esc(ORG.resumen)}</p>` : ''}
+        <div style="display:grid;gap:8px">
+        ${ORG.prop.filter((p) => taskById(p.id)).map((p) => { const t = taskById(p.id); const a = areaById(t.areaId) || {}; return `<div class="decision" style="border-left:5px solid ${a.color || '#C1C0C0'}">
+          <div><b>${esc(t.title)}</b><div class="small muted">${esc(p.reason || '')}</div></div>
+          <div class="grid2"><select data-ch="orgDate" data-id="${p.id}" aria-label="Día para ${esc(t.title)}">${days.map((d) => `<option value="${d}" ${p.date === d ? 'selected' : ''}>${DIAS[dow(d)]} ${parse(d).getDate()}</option>`).join('')}</select>
+          <input type="time" value="${p.start || ''}" data-ch="orgTime" data-id="${p.id}" aria-label="Hora para ${esc(t.title)}"></div></div>`; }).join('')}
+        </div>
+        <div style="margin-top:10px">${days.map((d) => { const extra = ORG.prop.filter((p) => p.date === d).reduce((x, p) => x + (Number((taskById(p.id) || {}).est) || 30), 0); const base = tasksOn(d).filter((t) => !propById[t.id]).reduce((x, t) => x + (Number(t.est) || 0), 0); const m = base + extra; return `<div class="small" style="display:flex;justify-content:space-between"><span>${cap(fmtLong(d))}</span><span class="${m > availMin(d) ? 'warn' : 'muted'}">${fmtDur(m)} / ${fmtDur(availMin(d))}</span></div>`; }).join('')}</div>
+        <p class="small muted" style="margin-top:8px">Nada cambia en tu calendario hasta que aceptes. Puedes ajustar cualquier día u hora.</p>
+        <div class="btn-row"><button class="btn verde" data-a="orgAceptar">Aceptar propuesta</button><button class="btn ghost" data-a="orgDescartar">Descartar</button></div>
+      </section>` : ''}
+    </div>`;
+  }
+
+  async function pedirIA() {
+    const ep = aiEndpoint();
+    const days = orgDays(ORG.rango);
+    const cands = orgCandidates(days).filter((t) => !ORG.excl[t.id]);
+    const skip = new Set(cands.map((t) => t.id));
+    const payload = {
+      hoy: today(), ahora: hm(nowHM()), franja: ORG.franja,
+      dias: days.map((d) => ({ fecha: d, dia: DIAS[dow(d)], minutosLibres: Math.max(0, availMin(d) - tasksOn(d).filter((t) => !skip.has(t.id)).reduce((x, t) => x + (Number(t.est) || 0), 0)) })),
+      fijos: days.flatMap((d) => tasksOn(d).filter((t) => t.start && !skip.has(t.id)).map((t) => ({ fecha: d, hora: t.start, minutos: Number(t.est) || 30 }))),
+      tareas: cands.slice(0, 40).map((t) => ({ id: t.id, titulo: t.title.slice(0, 80), area: ((areaById(t.areaId) || {}).name || '').slice(0, 40), minutos: Number(t.est) || 30, prioridad: t.priority, limite: t.due || null }))
+    };
+    const ctrl = new AbortController();
+    const to = setTimeout(() => ctrl.abort(), 30000);
+    try {
+      const res = await fetch(ep + '/plan', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload), signal: ctrl.signal });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !Array.isArray(data.propuesta)) throw new Error(data.error || ('HTTP ' + res.status));
+      const ok = new Set(payload.tareas.map((t) => t.id));
+      const rules = rulesProposal(cands, days, ORG.franja);
+      const byId = {};
+      data.propuesta.forEach((p) => {
+        if (!ok.has(p.id) || !days.includes(p.fecha)) return;
+        byId[p.id] = { id: p.id, date: p.fecha, start: /^\d{2}:\d{2}$/.test(p.hora || '') ? p.hora : '', reason: String(p.motivo || '').slice(0, 160) };
+      });
+      ORG.prop = rules.map((r) => byId[r.id] || Object.assign(r, { reason: r.reason + ' (completada por reglas)' }));
+      // Control de calidad: si la IA dejó dos tareas cruzadas o en una hora ya pasada, se mueve a la siguiente hora libre
+      const busy = {};
+      days.forEach((d) => { busy[d] = busyFor(d, skip); });
+      ORG.prop.forEach((p) => {
+        const est = Number((taskById(p.id) || {}).est) || 30;
+        let m = p.start ? toMin(p.start) : null;
+        const pasada = m != null && p.date === today() && m < nowHM();
+        if (m == null || pasada || busy[p.date].some(([x, y]) => m < y && m + est > x)) {
+          const extra = p.date === today() ? [[0, nowHM() + 15]] : [];
+          const n = findSlot(est, ORG.franja, busy[p.date].concat(extra));
+          m = n; p.start = n == null ? '' : hm(n);
+        }
+        if (m != null) busy[p.date].push([m, m + est]);
+      });
+      ORG.resumen = String(data.resumen || '').slice(0, 400);
+      ORG.fuente = 'ia';
+      ORG.error = '';
+    } catch (e) {
+      ORG.prop = rulesProposal(cands, days, ORG.franja);
+      ORG.fuente = 'reglas';
+      ORG.resumen = '';
+      ORG.error = 'No se pudo conectar con la IA (' + (e.name === 'AbortError' ? 'tardó demasiado' : (e.message || 'sin conexión')) + '). Te mostramos la propuesta sin IA.';
+    } finally {
+      clearTimeout(to);
+      ORG.loading = false;
+      if (route().name === 'organizar') render();
+    }
+  }
+
   /* Uso de aplicaciones (registro manual) */
   let usoWeek = null;
   function vUso() {
@@ -715,6 +867,7 @@
 
   function vMas() {
     const items = [
+      ['#organizar', I.ia, 'Organizar mi semana', 'La IA propone un horario; tú decides'],
       ['#revision', I.rev, 'Revisión semanal', 'Reorganiza lo pendiente cada domingo'],
       ['#uso', I.uso, 'Uso de aplicaciones', 'Tiempo en redes frente a tiempo en tareas'],
       ['#ajustes', I.ajustes, 'Ajustes', 'Perfil, horas libres, recordatorios y datos'],
@@ -744,6 +897,12 @@
         <label class="f">Avisarme antes<select name="lead">${[0, 5, 10, 15, 30, 60].map((m) => `<option value="${m}" ${st.lead == m ? 'selected' : ''}>${m ? m + ' minutos antes' : 'A la hora de inicio'}</option>`).join('')}</select></label>
         <p class="small muted">${!notifOk ? 'Este navegador no admite notificaciones; verás los avisos dentro de la app.' : perm === 'denied' ? 'Las notificaciones están bloqueadas en el navegador. Actívalas en los permisos del sitio.' : 'Los avisos funcionan mientras IMPULSO está abierta o en segundo plano. Para recibirlos siempre, usa “Agregar a mi calendario” en cada tarea.'}</p>
         <button class="btn">Guardar recordatorios</button></form>
+      <form class="card form" data-f="ia"><h3>Asistente de IA</h3>
+        <p class="small muted">Dirección del servicio que conecta IMPULSO con la IA (la entrega el equipo del proyecto).</p>
+        <label class="f">Dirección del servicio<input type="url" name="endpoint" value="${esc(S.settings.aiEndpoint || AI_ENDPOINT_DEFAULT)}" placeholder="https://impulso-ia.tu-cuenta.workers.dev"></label>
+        <label style="display:flex;gap:10px;align-items:center" class="small"><input type="checkbox" name="consent" ${S.settings.aiConsent ? 'checked' : ''} style="width:20px;height:20px"> Acepto enviar títulos y duraciones de mis tareas para recibir propuestas</label>
+        <div class="btn-row"><button class="btn">Guardar</button><button type="button" class="btn ghost" data-a="probarIA">Probar conexión</button></div>
+        <p class="small" id="ia-test"></p></form>
       <section class="card form"><h3>Tus datos</h3>
         <p class="small muted">Todo se guarda solo en este dispositivo. Exporta una copia para pasarla a otro celular.</p>
         <div class="btn-row"><button class="btn ghost" data-a="exportar">Exportar copia</button><label class="btn ghost" style="cursor:pointer">Importar copia<input type="file" accept="application/json" data-ch="importar" class="sr-only"></label>
@@ -770,6 +929,7 @@
           <li><b>Botón “Empezar”:</b> nombrar la emoción y comprometerse con 5 minutos ayuda cuando la tarea incomoda (Sirois y Pychyl, 2013).</li>
           <li><b>Calendario y repetición:</b> hacer las tareas en horarios estables favorece el hábito (Wood y Neal, 2007).</li>
           <li><b>Indicadores y revisión dominical:</b> ver el progreso real y reorganizar evita abandonar el plan (Tracy, 2011).</li>
+          <li><b>Organizar con IA (Plan B):</b> la IA propone en qué día y hora hacer cada tarea; nada cambia sin tu confirmación.</li>
           <li><b>Uso de aplicaciones:</b> hace visible la recompensa inmediata que compite con las metas (Steel, 2007).</li>
         </ul></section>
       <p class="small muted" style="text-align:center">Versión ${APP_VERSION}. Los indicadores no constituyen una evaluación psicológica.</p>
@@ -1163,8 +1323,51 @@
       location.hash = '#progreso';
       toast(n ? `Revisión guardada: ${n} ${n === 1 ? 'cambio' : 'cambios'} en tu calendario.` : 'Revisión guardada.', 'ok');
     },
+    orgRango(el) { ORG.rango = el.dataset.r; ORG.prop = null; ORG.error = ''; render(); },
+    orgFranja(el) { ORG.franja = el.dataset.f; S.settings.franja = ORG.franja; save(); ORG.prop = null; render(); },
+    orgReglas() {
+      const days = orgDays(ORG.rango);
+      ORG.prop = rulesProposal(orgCandidates(days).filter((t) => !ORG.excl[t.id]), days, ORG.franja);
+      ORG.fuente = 'reglas'; ORG.resumen = ''; ORG.error = '';
+      render();
+    },
+    orgIA() {
+      if (!aiEndpoint()) { ORG.error = 'El asistente de IA todavía no está conectado (falta su dirección en Ajustes). Usa “Proponer sin IA”.'; render(); return; }
+      const go = () => { ORG.loading = true; ORG.error = ''; render(); pedirIA(); };
+      if (!S.settings.aiConsent) {
+        ask('Para proponerte un horario, IMPULSO enviará al servicio de IA los títulos de las tareas seleccionadas, su área, duración, prioridad, fecha límite y tus horas libres. No se envía tu nombre ni tu correo, y el servicio no guarda los datos. ¿Aceptas?', 'Acepto', () => { S.settings.aiConsent = true; save(); go(); });
+        return;
+      }
+      go();
+    },
+    orgDescartar() { ORG.prop = null; ORG.error = ''; render(); },
+    orgAceptar() {
+      let n = 0;
+      (ORG.prop || []).forEach((p) => {
+        const t = taskById(p.id);
+        if (!t || !isOpen(t) || !p.date) return;
+        if (t.date !== p.date) { recordMove(t); if (t.date) t.resched = (t.resched || 0) + 1; t.date = p.date; }
+        t.start = p.start || null;
+        n++;
+      });
+      const first = (ORG.prop || [])[0];
+      ORG = null; save();
+      location.hash = first ? `#calendario-semana-${first.date}` : '#hoy';
+      toast(`Listo: ${n} ${n === 1 ? 'tarea organizada' : 'tareas organizadas'} en tu calendario.`, 'ok');
+    },
     usoWeek(el) { usoWeek = el.dataset.w; render(); },
     usoDel(el) { S.usage = S.usage.filter((u) => u.id !== el.dataset.id); save(); render(); },
+    async probarIA() {
+      const out = $('#ia-test');
+      const ep = ($('form[data-f=ia] input[name=endpoint]') || {}).value || aiEndpoint();
+      if (!ep) { out.textContent = 'Escribe primero la dirección del servicio.'; return; }
+      out.textContent = 'Probando…';
+      try {
+        const r = await fetch(ep.trim().replace(/\/+$/, '') + '/', { method: 'GET' });
+        const d = await r.json();
+        out.textContent = d && d.ok ? `✓ Conectado (${d.modelo || 'IA'}).` : 'El servicio respondió, pero no como se esperaba.';
+      } catch (e) { out.textContent = 'No se pudo conectar. Revisa la dirección.'; }
+    },
     exportar() { download(`impulso-copia-${today()}.json`, JSON.stringify(S, null, 2), 'application/json'); },
     borrarTodo() {
       ask('¿Borrar todos tus datos de IMPULSO en este dispositivo? No se puede deshacer.', 'Borrar todo', () => { S = defaultState(); save(); location.hash = '#bienvenida'; render(); }, true);
@@ -1194,6 +1397,11 @@
       S.plan.start = f.start.value; S.plan.months = Number(f.months.value);
       S.settings.hours = DIAS.map((_, i) => Math.max(0, Number(f['h' + i].value) || 0));
       save(); toast('Plan guardado.', 'ok'); render();
+    },
+    ia(f) {
+      S.settings.aiEndpoint = f.endpoint.value.trim();
+      S.settings.aiConsent = f.consent.checked;
+      save(); toast('Asistente guardado.', 'ok');
     },
     perfilEdit(f) { S.profile.name = f.name.value.trim(); S.profile.email = f.email.value.trim(); save(); toast('Perfil guardado.', 'ok'); render(); },
     async notif(f) {
@@ -1281,6 +1489,9 @@
     pasos(el) { RD.steps[el.dataset.id] = el.value; RD.proposal = null; },
     propDate(el) { if (RD && RD.proposal) RD.proposal[el.dataset.key] = el.value; },
     appSug(el) { const c = APPS_SUG[el.value]; if (c) el.form.category.value = c; },
+    orgIncl(el) { ORG.excl[el.dataset.id] = !el.checked; ORG.prop = null; render(); },
+    orgDate(el) { const p = ORG.prop.find((x) => x.id === el.dataset.id); if (p) { p.date = el.value; render(); } },
+    orgTime(el) { const p = ORG.prop.find((x) => x.id === el.dataset.id); if (p) p.start = el.value; },
     usoCat(el) { const u = S.usage.find((x) => x.id === el.dataset.id); u.category = el.value; save(); render(); },
     importar(el) {
       const file = el.files && el.files[0];
@@ -1329,6 +1540,7 @@
         case 'ajustes': html = vAjustes(); tab = 'mas'; break;
         case 'acerca': html = vAcerca(); tab = 'mas'; break;
         case 'mas': html = vMas(); break;
+        case 'organizar': html = vOrganizar(); tab = 'calendario'; break;
         case 'tarea': {
           html = vHoy(); tab = 'hoy'; fab = true;
           const t = taskById(r.a);
@@ -1339,6 +1551,7 @@
       }
     }
     if (r.name !== 'revision') RD = null;
+    if (r.name !== 'organizar') ORG = null;
     $('#app').innerHTML = html + (withNav ? nav(tab) : '') + (withNav && fab ? `<button class="fab" data-a="newTask" ${r.name === 'calendario' && r.b ? `data-date="${r.b}"` : ''} aria-label="Agregar tarea">+</button>` : '');
     const rk = route(); const key = rk.name + (rk.name === 'area' ? rk.a : '');
     if (key !== lastRoute) { window.scrollTo(0, 0); lastRoute = key; }
