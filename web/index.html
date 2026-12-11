@@ -293,20 +293,35 @@ a{color:var(--azul)}
 .os .card{background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.15);color:#fff}
 .os ol{margin:8px 0 0;padding-left:20px;color:#D6E2F5;font-size:16px}
 .url{font:600 15px Montserrat,Arial,sans-serif;color:var(--celeste);overflow-wrap:anywhere}
+.btns-inst{display:flex;flex-wrap:wrap;gap:12px}
+.apk{margin-top:18px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.15);border-radius:16px;padding:14px 18px;color:#D6E2F5;font-size:16px}
+.apk summary{cursor:pointer;font:600 16px Montserrat,Arial,sans-serif;color:#fff}
+.apk summary span{font:400 14px Arial;color:#AFC3E6}
+.apk ol{padding-left:20px;margin:12px 0 8px;display:grid;gap:8px}
+.apk p{margin:0;font-size:15px}
 @media(max-width:860px){.inst .wrap{grid-template-columns:1fr;justify-items:start}.os{grid-template-columns:1fr}}
 </style>
 <section class="band inst" id="instalar"><div class="wrap">
   <div class="qr"><img src="assets/qr-app.svg" alt="Código QR para abrir la app IMPULSO"><p>Escanea con tu celular</p></div>
   <div>
-    <p class="kicker" style="color:var(--celeste)">Gratis · Android, iPhone y computadora</p>
+    <p class="kicker" style="color:var(--celeste)">Gratis · Android (también en APK), iPhone y computadora</p>
     <h2>Instala IMPULSO en un minuto</h2>
     <p class="lead" style="color:#D6E2F5">No necesitas tienda de aplicaciones: se instala desde el navegador, queda con su propio ícono y funciona sin internet. Tus datos se guardan solo en tu dispositivo.</p>
     <div class="os">
       <div class="card"><h3>Android</h3><ol><li>Abre el enlace en Chrome.</li><li>Toca el menú ⋮.</li><li>Elige “Instalar aplicación”.</li></ol></div>
       <div class="card"><h3>iPhone</h3><ol><li>Abre el enlace en Safari.</li><li>Toca Compartir.</li><li>Elige “Agregar a pantalla de inicio”.</li></ol></div>
     </div>
-    <a class="btn primary" href="https://davidcastilloe.github.io/Impulso/">Abrir IMPULSO</a>
+    <div class="btns-inst"><a class="btn primary" href="https://davidcastilloe.github.io/Impulso/">Abrir IMPULSO</a>
+      <a class="btn light" href="descargas/IMPULSO.apk" download="IMPULSO.apk" type="application/vnd.android.package-archive"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Descargar APK para Android</a></div>
     <p class="url" style="margin-top:12px">davidcastilloe.github.io/Impulso</p>
+    <details class="apk"><summary>¿Cómo instalo el APK? <span>(archivo de 1,2 MB · versión 1.0 · Android 7 o superior)</span></summary>
+      <ol>
+        <li>Toca <b>Descargar APK para Android</b> desde tu celular. Si el navegador avisa que el archivo “puede ser dañino”, toca <b>Descargar de todos modos</b>: ocurre con cualquier app que no viene de Play Store.</li>
+        <li>Abre el archivo descargado. Android te pedirá permitir <b>instalar apps de orígenes desconocidos</b> para tu navegador: actívalo solo para esta instalación.</li>
+        <li>Toca <b>Instalar</b>. IMPULSO aparecerá en tu lista de aplicaciones.</li>
+      </ol>
+      <p>En iPhone no se usan archivos APK: instala IMPULSO desde Safari con los pasos de arriba.</p>
+    </details>
   </div>
 </div></section>
 
