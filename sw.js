@@ -1,5 +1,5 @@
 /* IMPULSO · service worker: funcionamiento sin internet y apertura desde notificaciones */
-const CACHE = 'impulso-v1.1.0';
+const CACHE = 'impulso-v1.1.1';
 const SHELL = [
   './',
   'index.html',

@@ -11,7 +11,7 @@
   /* ───────────────────────── Constantes ───────────────────────── */
   const APP_VERSION = '1.1 · Plan B';
   // Dirección del servicio de IA (Cloudflare Worker). Se puede cambiar en Ajustes.
-  const AI_ENDPOINT_DEFAULT = '';
+  const AI_ENDPOINT_DEFAULT = 'https://impulso-ia.castillodavid.workers.dev';
   const KEY = 'impulso.v1';
   const MAX_AREAS = 8;
   const AREA_COLORS = ['#223B82', '#0085C0', '#00A08C', '#5FAEC9', '#7A5AC8', '#D9822B', '#C2416B', '#6B7A99'];
