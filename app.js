@@ -9,7 +9,7 @@
 (function () {
 
   /* ───────────────────────── Constantes ───────────────────────── */
-  const APP_VERSION = '1.2 · Plan B';
+  const APP_VERSION = '2.0 · Plan A';
   // Dirección del servicio de IA (Cloudflare Worker). Se puede cambiar en Ajustes.
   const AI_ENDPOINT_DEFAULT = 'https://impulso-ia.castillodavid.workers.dev';
   const KEY = 'impulso.v1';
@@ -63,6 +63,7 @@
     ajustes: sv('<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>'),
     info: sv('<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/>'),
     meta: sv('<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>'),
+    chat: sv('<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.4A8 8 0 1 1 21 12z"/><path d="M8.5 11h.01M12 11h.01M15.5 11h.01"/>'),
     ia: sv('<path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/>')
   };
 
@@ -95,7 +96,7 @@
       profile: null,
       settings: { notif: false, lead: 15, hours: [4, 4, 4, 4, 4, 3, 2], lastDaily: null, aiEndpoint: '', aiConsent: false, franja: 'tarde' },
       plan: { start: monthOf(today()), months: 1 },
-      areas: [], goals: [], tasks: [], usage: [], moods: [], reviews: [], misses: [], notified: {}
+      areas: [], goals: [], tasks: [], usage: [], moods: [], reviews: [], misses: [], chat: [], notified: {}
     };
   }
   let memoria = null; // respaldo si el navegador bloquea el almacenamiento
@@ -270,7 +271,7 @@
 
   /* ───────────────────────── Componentes ───────────────────────── */
   function nav(tab) {
-    const items = [['hoy', 'Hoy', I.hoy], ['calendario', 'Calendario', I.cal], ['areas', 'Áreas', I.areas], ['progreso', 'Progreso', I.prog], ['mas', 'Más', I.mas]];
+    const items = [['hoy', 'Hoy', I.hoy], ['calendario', 'Calendario', I.cal], ['areas', 'Áreas', I.areas], ['asistente', 'Asistente', I.chat], ['progreso', 'Progreso', I.prog], ['mas', 'Más', I.mas]];
     return `<nav class="nav" aria-label="Secciones"><ul>${items.map(([k, l, ic]) =>
       `<li><a href="#${k}" class="${tab === k ? 'on' : ''}" ${tab === k ? 'aria-current="page"' : ''}>${ic}<span>${l}</span></a></li>`).join('')}</ul></nav>`;
   }
@@ -411,6 +412,7 @@
         ${bar(sw.pct, 'verde')}
         <div style="margin-top:10px">${areaBars(ws, addDays(ws, 6))}</div>
       </section>
+      <a class="banner info" href="#asistente" style="text-decoration:none"><div><b>✦ ¿No sabes por dónde empezar?</b><div class="small">Pregúntale al asistente de IMPULSO.</div></div><span class="btn small dark">Preguntar</span></a>
       ${orgPendCount() ? `<div class="banner info"><div><b>✦ Organiza tu semana</b><div class="small">Tienes ${orgPendCount()} ${orgPendCount() === 1 ? 'tarea sin día u hora' : 'tareas sin día u hora'}. La IA te propone un horario.</div></div><a class="btn small dark" href="#organizar">Organizar</a></div>` : ''}
       ${proximas(t)}
     </div>`;
@@ -829,6 +831,134 @@
     }
   }
 
+  /* ───────────────────────── IA compartida (Planes A y B) ───────────────────────── */
+  async function aiCall(path, payload) {
+    const ep = aiEndpoint();
+    if (!ep) throw new Error('El asistente de IA no está conectado (falta su dirección en Ajustes).');
+    const ctrl = new AbortController();
+    const to = setTimeout(() => ctrl.abort(), 35000);
+    try {
+      const r = await fetch(ep + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload), signal: ctrl.signal });
+      const d = await r.json().catch(() => ({}));
+      if (r.status === 404) throw new Error('El servicio de IA necesita actualizarse a la versión 2 (ver ia/LEEME.md).');
+      if (!r.ok) throw new Error(d.error || ('Error ' + r.status));
+      return d;
+    } catch (e) {
+      if (e.name === 'AbortError') throw new Error('La IA tardó demasiado. Intenta de nuevo.');
+      if (e instanceof TypeError) throw new Error('Sin conexión con el servicio de IA.');
+      throw e;
+    } finally { clearTimeout(to); }
+  }
+  function withConsent(fn) {
+    if (S.settings.aiConsent) { fn(); return; }
+    ask('Para usar la IA, IMPULSO envía al servicio de IA lo que escribes en el asistente y datos básicos de tus tareas (título, área, fecha, duración y prioridad). No se envía tu nombre, tu correo ni tus notas, y el servicio no guarda nada. ¿Aceptas?', 'Acepto', () => { S.settings.aiConsent = true; save(); fn(); });
+  }
+  const mdLite = (t) => esc(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/\n/g, '<br>');
+
+  /* Plan A · Dividir una tarea con IA */
+  let DIV = null;
+  const MIN_PASO = [5, 10, 15, 20, 25, 30, 45, 60, 90];
+  const nearest = (m) => MIN_PASO.reduce((a, b) => (Math.abs(b - m) < Math.abs(a - m) ? b : a));
+  async function dividirFlow(t) {
+    DIV = null;
+    openModal('✦ Dividir con IA', `<div class="empty">Buscando pasos pequeños para<br><b>${esc(t.title)}</b>…</div>`, { noFocus: true });
+    try {
+      const g = t.goalId && goalById(t.goalId);
+      const d = await aiCall('/dividir', { tarea: { titulo: t.title, area: (areaById(t.areaId) || {}).name || '', minutos: Number(t.est) || 60, limite: t.due || null, meta: g ? g.title : '' } });
+      if (!d.pasos || !d.pasos.length) throw new Error('La IA no propuso pasos. Intenta de nuevo.');
+      DIV = { taskId: t.id, pasos: d.pasos.map((p) => ({ titulo: p.titulo, minutos: nearest(Number(p.minutos) || 15), on: true })), consejo: d.consejo || '' };
+      renderDiv();
+    } catch (e) {
+      setModalBody(`<div class="banner aviso small">${esc(e.message)}</div><p class="small muted" style="margin-top:10px">También puedes dividirla a mano en la revisión semanal.</p><button class="btn ghost" data-a="closeModal">Cerrar</button>`);
+    }
+  }
+  function renderDiv() {
+    const t = taskById(DIV.taskId);
+    if (!t || !$('#m-body')) return;
+    const primero = t.date && t.date >= today() ? fmtShort(t.date) : 'hoy';
+    setModalBody(`<p><b>${esc(t.title)}</b> <span class="small muted">· ${fmtDur(t.est || 60)}</span></p>
+      ${DIV.consejo ? `<div class="banner info small" style="margin-bottom:10px">${esc(DIV.consejo)}</div>` : ''}
+      <form class="form" data-f="dividir"><div style="display:grid;gap:8px">${DIV.pasos.map((p, i) => `<div class="decision" style="display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:8px">
+        <input type="checkbox" name="on${i}" ${p.on ? 'checked' : ''} style="width:20px;height:20px" aria-label="Incluir el paso ${i + 1}">
+        <textarea name="t${i}" maxlength="80" rows="2" style="min-height:48px" aria-label="Paso ${i + 1}">${esc(p.titulo)}</textarea>
+        <span class="small muted" style="text-align:right">Paso ${i + 1}</span>
+        <select name="m${i}" style="max-width:140px" aria-label="Minutos del paso ${i + 1}">${MIN_PASO.map((m) => `<option value="${m}" ${m === p.minutos ? 'selected' : ''}>${m} min</option>`).join('')}</select></div>`).join('')}</div>
+        <p class="small muted">${t.goalId ? 'Los pasos quedarán dentro de la misma meta.' : 'La tarea se convertirá en una meta y los pasos en sus tareas.'} El primer paso queda para ${primero}; los demás quedan sin fecha para que los ubiques con “Organizar mi semana”.</p>
+        <div class="btn-row"><button class="btn dark">Crear pasos</button><button type="button" class="btn ghost" data-a="closeModal">Cancelar</button></div></form>`);
+  }
+
+  /* Plan A · Asistente conversacional */
+  let CHAT = { loading: false, error: '' };
+  const SUGERIDAS = ['¿Qué hago primero hoy?', 'No tengo ganas de empezar', 'Tengo un examen el viernes, ¿cómo me organizo?', 'Me atrasé con todo esta semana'];
+  function chatContext() {
+    const t = today();
+    const s = weekStats(weekStart(t));
+    const abiertas = S.tasks.filter(isOpen).sort((a, b) => ((a.date || '9') < (b.date || '9') ? -1 : (a.date || '9') > (b.date || '9') ? 1 : byTime(a, b))).slice(0, 30);
+    return {
+      hoy: t, ahora: hm(nowHM()), diaSemana: DIAS[dow(t)],
+      areas: activeAreas().map((a) => a.name),
+      semana: { programadas: s.total, completadas: s.done, vencidas: s.venc },
+      horasLibres: [...Array(7)].map((_, i) => { const d = addDays(t, i); return { fecha: d, dia: DIAS[dow(d)], minutosLibres: Math.max(0, availMin(d) - plannedMin(d)) }; }),
+      tareas: abiertas.map((x) => ({ id: x.id, titulo: x.title, area: (areaById(x.areaId) || {}).name || '', fecha: x.date, hora: x.start, minutos: Number(x.est) || 30, prioridad: x.priority, estado: isOverdue(x) ? 'vencida' : x.status }))
+    };
+  }
+  function accionCard(a, mi, ai) {
+    const estado = a.estado || 'pendiente';
+    let txt;
+    if (a.tipo === 'crear_tarea') txt = `<b>Crear tarea:</b> ${esc(a.titulo)}<div class="small muted">${esc(a.area)} · ${fmtShort(a.fecha)}${a.hora ? ' · ' + a.hora : ''} · ${fmtDur(a.minutos)} · ${PRIOR[a.prioridad] ? PRIOR[a.prioridad].l : 'Media'}</div>`;
+    else { const t = taskById(a.id); txt = `<b>Mover:</b> ${esc(t ? t.title : 'tarea')}<div class="small muted">al ${fmtLong(a.fecha)}${a.hora ? ' · ' + a.hora : ''}</div>`; }
+    return `<div class="accion ${estado}"><div>${txt}</div>${estado === 'pendiente' ? `<div class="btn-row"><button class="btn small verde" data-a="chatAplicar" data-m="${mi}" data-i="${ai}">Aplicar</button><button class="btn small ghost" data-a="chatDescartar" data-m="${mi}" data-i="${ai}">No</button></div>` : `<span class="small ${estado === 'aplicada' ? '' : 'muted'}">${estado === 'aplicada' ? '✓ Aplicada' : 'Descartada'}</span>`}</div>`;
+  }
+  function vAsistente() {
+    const msgs = S.chat || [];
+    const ep = aiEndpoint();
+    return `${header('Asistente', 'Organízate conversando. Tú decides qué se aplica.', { right: msgs.length ? '<button class="back" data-a="chatBorrar">Borrar</button>' : '' })}
+    <div class="content">
+      ${!ep ? '<div class="banner aviso small">El asistente de IA no está conectado. Revisa la dirección del servicio en Ajustes.</div>' : ''}
+      ${!msgs.length ? `<div class="card"><h3>✦ Hola, ${esc(S.profile.name)}</h3><p class="small">Puedo ayudarte a decidir qué hacer primero, dividir algo que te abruma, reorganizar lo atrasado o crear tareas en tu calendario. Conozco tus tareas pendientes y tus horas libres.</p>
+        <div class="chips">${SUGERIDAS.map((q) => `<button class="chip" data-a="chatSugerida" data-q="${esc(q)}">${esc(q)}</button>`).join('')}</div></div>` : ''}
+      <div class="chat" id="chat">${msgs.map((m, mi) => `<div class="msg ${m.rol}">${mdLite(m.texto)}${(m.acciones || []).length ? `<div class="acciones">${m.acciones.map((a, ai) => accionCard(a, mi, ai)).join('')}</div>` : ''}</div>`).join('')}
+        ${CHAT.loading ? '<div class="msg asistente typing" aria-label="El asistente está escribiendo"><span></span><span></span><span></span></div>' : ''}</div>
+      ${CHAT.error ? `<div class="banner aviso small"><div>${esc(CHAT.error)}</div><button class="btn small light" data-a="chatReintentar">Reintentar</button></div>` : ''}
+      <form class="composer" data-f="chat"><label class="sr-only" for="chat-in">Escribe tu mensaje</label>
+        <textarea id="chat-in" name="q" rows="1" maxlength="1000" placeholder="Escribe tu mensaje…" ${CHAT.loading ? 'disabled' : ''}></textarea>
+        <button class="btn dark" ${CHAT.loading ? 'disabled' : ''} aria-label="Enviar">Enviar</button></form>
+      <p class="small muted" style="text-align:center">El asistente organiza; no hace tus trabajos ni reemplaza la ayuda profesional.</p>
+    </div>`;
+  }
+  async function chatEnviar(texto) {
+    if (!texto || CHAT.loading) return;
+    S.chat = (S.chat || []).concat([{ rol: 'usuario', texto, at: Date.now() }]).slice(-60);
+    save();
+    await chatPedir();
+  }
+  async function chatPedir() {
+    CHAT.loading = true; CHAT.error = ''; render();
+    try {
+      const d = await aiCall('/chat', { mensajes: S.chat.slice(-12).map((m) => ({ rol: m.rol, texto: m.texto })), contexto: chatContext() });
+      S.chat.push({ rol: 'asistente', texto: d.respuesta || '…', acciones: (d.acciones || []).map((a) => Object.assign({ estado: 'pendiente' }, a)), at: Date.now() });
+      S.chat = S.chat.slice(-60); save();
+    } catch (e) {
+      CHAT.error = e.message;
+    } finally {
+      CHAT.loading = false;
+      if (route().name === 'asistente') { render(); const i = $('#chat-in'); if (i && !CHAT.error) i.focus(); }
+    }
+  }
+  function aplicarAccion(a) {
+    if (a.tipo === 'crear_tarea') {
+      const area = activeAreas().find((x) => x.name === a.area) || activeAreas()[0];
+      if (!area) return false;
+      S.tasks.push({ id: uid(), areaId: area.id, goalId: null, title: a.titulo, date: a.fecha, start: a.hora || null, est: a.minutos || 30, due: null, priority: a.prioridad || 'media', status: 'pendiente', notes: 'Creada con el asistente', reminder: true, resched: 0, real: null, completedOn: null });
+      return true;
+    }
+    const t = taskById(a.id);
+    if (!t || !isOpen(t)) return false;
+    if (t.date !== a.fecha) { recordMove(t); if (t.date) t.resched = (t.resched || 0) + 1; t.date = a.fecha; }
+    t.start = a.hora || t.start || null;
+    return true;
+  }
+
   /* Uso de aplicaciones (registro manual) */
   let usoWeek = null;
   function vUso() {
@@ -869,6 +999,7 @@
 
   function vMas() {
     const items = [
+      ['#asistente', I.chat, 'Asistente', 'Organízate conversando con la IA'],
       ['#organizar', I.ia, 'Organizar mi semana', 'La IA propone un horario; tú decides'],
       ['#revision', I.rev, 'Revisión semanal', 'Reorganiza lo pendiente cada domingo'],
       ['#uso', I.uso, 'Uso de aplicaciones', 'Tiempo en redes frente a tiempo en tareas'],
@@ -931,6 +1062,7 @@
           <li><b>Botón “Empezar”:</b> nombrar la emoción y comprometerse con 5 minutos ayuda cuando la tarea incomoda (Sirois y Pychyl, 2013).</li>
           <li><b>Calendario y repetición:</b> hacer las tareas en horarios estables favorece el hábito (Wood y Neal, 2007).</li>
           <li><b>Indicadores y revisión dominical:</b> ver el progreso real y reorganizar evita abandonar el plan (Tracy, 2011).</li>
+          <li><b>Asistente y Dividir con IA (Plan A):</b> conversa para organizarte y divide tareas grandes en pasos pequeños; cada cambio necesita tu confirmación (Gollwitzer, 1999).</li>
           <li><b>Organizar con IA (Plan B):</b> la IA propone en qué día y hora hacer cada tarea; nada cambia sin tu confirmación.</li>
           <li><b>Uso de aplicaciones:</b> hace visible la recompensa inmediata que compite con las metas (Steel, 2007).</li>
         </ul></section>
@@ -969,6 +1101,7 @@
       <div class="btn-row"><button class="btn dark" type="submit" id="f-save">${isNew ? 'Guardar tarea' : 'Guardar cambios'}</button>
         ${isNew ? '' : `<button type="button" class="btn ghost" data-a="ics" data-id="${t.id}">Agregar a mi calendario</button>
         ${t.date && isOpen(t) ? `<button type="button" class="btn ghost" data-a="manana" data-id="${t.id}">Pasar a mañana</button>` : ''}
+        ${isOpen(t) ? `<button type="button" class="btn ghost" data-a="dividirIA" data-id="${t.id}">✦ Dividir con IA</button>` : ''}
         <button type="button" class="btn danger" data-a="delTask" data-id="${t.id}">Eliminar</button>`}</div>
     </form>`;
   }
@@ -1006,7 +1139,8 @@
       setModalBody(`<p>Cuando una tarea incomoda, lo natural es querer evitarla. No necesitas tener ganas para empezar.</p>
         <div class="banner info"><div><b>Solo 5 minutos</b><div class="small">${tip}</div></div></div>
         <p class="small muted">Deja el celular lejos o en “No molestar”. Si al terminar quieres seguir, sigue.</p>
-        <div class="btn-row"><button class="btn dark" data-a="timer" data-id="${t.id}" data-min="5">Empezar 5 minutos</button><button class="btn ghost" data-a="closeModal">Ahora no</button></div>`);
+        <div class="btn-row"><button class="btn dark" data-a="timer" data-id="${t.id}" data-min="5">Empezar 5 minutos</button><button class="btn ghost" data-a="closeModal">Ahora no</button></div>
+        ${aiEndpoint() && (mood === 'abrumado' || Number(t.est) >= 45) ? `<p class="small muted" style="margin-top:12px">¿Se siente demasiado grande?</p><button class="btn ghost" data-a="dividirIA" data-id="${t.id}">✦ Dividirla en pasos con IA</button>` : ''}`);
     } else {
       const est = Math.min(Number(t.est) || 25, 25);
       setModalBody(`<p>Bien. Elige un bloque de enfoque:</p>
@@ -1386,6 +1520,16 @@
       location.hash = first ? `#calendario-semana-${first.date}` : '#hoy';
       toast(`Listo: ${n} ${n === 1 ? 'tarea organizada' : 'tareas organizadas'} en tu calendario.`, 'ok');
     },
+    dividirIA(el) { const t = taskById(el.dataset.id); if (t) withConsent(() => dividirFlow(t)); },
+    chatSugerida(el) { withConsent(() => chatEnviar(el.dataset.q)); },
+    chatReintentar() { chatPedir(); },
+    chatBorrar() { ask('¿Borrar la conversación con el asistente?', 'Borrar', () => { S.chat = []; CHAT.error = ''; save(); render(); }, true); },
+    chatAplicar(el) {
+      const a = S.chat[el.dataset.m].acciones[el.dataset.i];
+      if (aplicarAccion(a)) { a.estado = 'aplicada'; save(); render(); toast(a.tipo === 'crear_tarea' ? 'Tarea creada en tu calendario.' : 'Tarea movida.', 'ok'); }
+      else { a.estado = 'descartada'; save(); render(); toast('No se pudo aplicar: la tarea ya no está pendiente.'); }
+    },
+    chatDescartar(el) { S.chat[el.dataset.m].acciones[el.dataset.i].estado = 'descartada'; save(); render(); },
     usoWeek(el) { usoWeek = el.dataset.w; render(); },
     usoDel(el) { S.usage = S.usage.filter((u) => u.id !== el.dataset.id); save(); render(); },
     async probarIA() {
@@ -1428,6 +1572,26 @@
       S.plan.start = f.start.value; S.plan.months = Number(f.months.value);
       S.settings.hours = DIAS.map((_, i) => Math.max(0, Number(f['h' + i].value) || 0));
       save(); toast('Plan guardado.', 'ok'); render();
+    },
+    chat(f) {
+      const q = f.q.value.trim();
+      if (!q) return;
+      withConsent(() => chatEnviar(q));
+    },
+    dividir(f) {
+      const t = taskById(DIV.taskId);
+      const pasos = DIV.pasos.map((p, i) => ({ titulo: (f['t' + i].value || '').trim(), minutos: Number(f['m' + i].value) || 15, on: f['on' + i].checked })).filter((p) => p.on && p.titulo);
+      if (!pasos.length) { toast('Elige al menos un paso.'); return; }
+      let goalId = t.goalId;
+      if (!goalId) { const g = { id: uid(), areaId: t.areaId, title: t.title, due: t.due || null, done: false, notes: 'Creada al dividir una tarea con IA' }; S.goals.push(g); goalId = g.id; }
+      const primero = t.date && t.date >= today() ? t.date : today();
+      if (isOverdue(t)) recordMove(t);
+      pasos.forEach((p, i) => S.tasks.push({ id: uid(), areaId: t.areaId, goalId, title: p.titulo, date: i === 0 ? primero : null, start: i === 0 ? t.start : null, est: p.minutos, due: t.due || null, priority: t.priority, status: 'pendiente', notes: `Paso ${i + 1} de: ${t.title}`, reminder: true, resched: 0, real: null, completedOn: null }));
+      t.status = 'cancelada'; t.progressNote = `Dividida en ${pasos.length} pasos`;
+      DIV = null; save(); closeModal();
+      location.hash = '#area-' + t.areaId;
+      render();
+      toast(`Se crearon ${pasos.length} pasos. Ubica los demás con “Organizar mi semana”.`, 'ok');
     },
     ia(f) {
       S.settings.aiEndpoint = f.endpoint.value.trim();
@@ -1572,6 +1736,7 @@
         case 'acerca': html = vAcerca(); tab = 'mas'; break;
         case 'mas': html = vMas(); break;
         case 'organizar': html = vOrganizar(); tab = 'calendario'; break;
+        case 'asistente': html = vAsistente(); break;
         case 'tarea': {
           html = vHoy(); tab = 'hoy'; fab = true;
           const t = taskById(r.a);
@@ -1586,6 +1751,7 @@
     $('#app').innerHTML = html + (withNav ? nav(tab) : '') + (withNav && fab ? `<button class="fab" data-a="newTask" ${r.name === 'calendario' && r.b ? `data-date="${r.b}"` : ''} aria-label="Agregar tarea">+</button>` : '');
     const rk = route(); const key = rk.name + (rk.name === 'area' ? rk.a : '');
     if (key !== lastRoute) { window.scrollTo(0, 0); lastRoute = key; }
+    if (r.name === 'asistente' && (S.chat || []).length) window.scrollTo(0, document.body.scrollHeight);
   }
 
   /* ───────────────────────── Arranque ───────────────────────── */
@@ -1608,7 +1774,10 @@
   document.addEventListener('input', (e) => {
     if (e.target.dataset.ch === 'pasos') CH.pasos(e.target);
   });
-  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && $('#modal-root').innerHTML) closeModal(); });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && $('#modal-root').innerHTML) closeModal();
+    if (e.key === 'Enter' && !e.shiftKey && e.target.id === 'chat-in') { e.preventDefault(); e.target.form.requestSubmit(); }
+  });
   window.addEventListener('hashchange', () => { closeModal(); render(); });
   window.addEventListener('storage', (e) => { if (e.key === KEY) { S = load(); render(); } });
 
