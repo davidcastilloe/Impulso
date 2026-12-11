@@ -10,8 +10,72 @@
   "background_color": "#F5F7FB",
   "theme_color": "#223B82",
   "icons": [
-    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
-    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
-    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "id": "./",
+  "categories": [
+    "productivity",
+    "education",
+    "lifestyle"
+  ],
+  "screenshots": [
+    {
+      "src": "web/assets/app-hoy.jpg",
+      "sizes": "585x1266",
+      "type": "image/jpeg",
+      "form_factor": "narrow",
+      "label": "Hoy: tareas del día y avance semanal"
+    },
+    {
+      "src": "web/assets/app-org.jpg",
+      "sizes": "585x1266",
+      "type": "image/jpeg",
+      "form_factor": "narrow",
+      "label": "Organizar mi semana con IA"
+    },
+    {
+      "src": "web/assets/app-prog.jpg",
+      "sizes": "585x1266",
+      "type": "image/jpeg",
+      "form_factor": "narrow",
+      "label": "Indicadores de progreso"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Asistente",
+      "url": "./#asistente",
+      "icons": [
+        {
+          "src": "icons/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Organizar mi semana",
+      "url": "./#organizar",
+      "icons": [
+        {
+          "src": "icons/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    }
   ]
 }
