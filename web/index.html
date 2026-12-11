@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IMPULSO · Organiza lo que importa</title>
+<meta name="claude:search" content="Página de presentación de IMPULSO, una app para fortalecer la autodisciplina y reducir la procrastinación. Explica el problema, sus causas en un diagrama de Ishikawa interactivo, la base psicológica y cómo funciona la app, con un test rápido de autoevaluación y un código QR para instalarla. Diseño azul institucional de la UPDS, similar a la página de lanzamiento de un producto.">
+<meta name="description" content="IMPULSO convierte intenciones en acciones: organiza responsabilidades, distribuye la semana y mide el progreso. Proyecto de la Carrera de Psicología, UPDS.">
+<meta name="theme-color" content="#223B82">
+<link rel="icon" href="assets/icon-192.png">
+<style>
+/* VOICE: una marca joven y seria; habla a estudiantes sin culparlos.
+   IDEA: la página se comporta como el plan semanal de IMPULSO: del problema a la acción.
+   PICTURE: el celular con la app real en la portada y el diagrama de espina de pescado interactivo.
+   COLOUR and TYPE: azules UPDS (#223B82, #0085C0, #27BCEE), verde de logro (#00A08C); Montserrat + Arial.
+   LAYOUT: bandas a todo el ancho, alternando azul profundo y blanco; una columna en celular. */
+@font-face{font-family:'Montserrat';font-weight:600;font-display:swap;src:url('assets/montserrat-latin-600-normal.woff2') format('woff2')}
+@font-face{font-family:'Montserrat';font-weight:700;font-display:swap;src:url('assets/montserrat-latin-700-normal.woff2') format('woff2')}
+:root{color-scheme:light dark;--navy:#223B82;--azul:#0085C0;--celeste:#27BCEE;--verde:#00A08C;--salud:#5FAEC9;--bg:light-dark(#ffffff,#0f1730);--soft:light-dark(#F3F6FB,#16204a);--ink:light-dark(#1B2440,#E8EEFA);--ink2:light-dark(#55607A,#AEBBD8);--line:light-dark(#E1E5EE,#2a3766);--card:light-dark(#ffffff,#1a2552)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Arial,Helvetica,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Montserrat,Arial,sans-serif;font-weight:700;line-height:1.1;margin:0;text-wrap:balance}
+h2{font-size:clamp(28px,4vw,40px);margin-bottom:14px}
+h3{font-size:19px}
+p{margin:0 0 12px}
+a{color:var(--azul)}
+.band{padding:clamp(48px,7vw,96px) max(5vw,18px)}
+.wrap{max-width:1180px;margin:0 auto}
+.lead{font-size:19px;color:var(--ink2);max-width:680px}
+.kicker{font-family:Montserrat,Arial,sans-serif;font-weight:600;color:var(--azul);margin-bottom:8px;font-size:15px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:12px 22px;border-radius:14px;border:0;font:600 16px Montserrat,Arial,sans-serif;text-decoration:none;cursor:pointer}
+.btn.primary{background:var(--celeste);color:#0b1a40}
+.btn.light{background:#fff;color:var(--navy)}
+.btn.outline{background:transparent;color:#fff;border:2px solid rgba(255,255,255,.55)}
+.btn.dark{background:var(--navy);color:#fff}
+.btn:focus-visible,button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--celeste);outline-offset:3px}
+.grid{display:grid;gap:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+
+<style>
+.nav{position:sticky;top:0;z-index:20;background:var(--navy);color:#fff}
+.nav .in{max-width:1180px;margin:0 auto;display:flex;align-items:center;gap:18px;padding:10px max(5vw,18px)}
+.logo{display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none;font:700 17px Montserrat,Arial,sans-serif;letter-spacing:.06em}
+.logo img{width:30px;height:30px;border-radius:8px}
+.nav .links{display:flex;gap:4px;margin-left:auto;overflow-x:auto;scrollbar-width:none}
+.nav .links a{color:#D6E2F5;text-decoration:none;padding:8px 10px;border-radius:10px;font-size:15px;white-space:nowrap}
+.nav .links a:hover{background:rgba(255,255,255,.1);color:#fff}
+.nav .cta{flex:none}
+@media(max-width:860px){.nav .links{display:none}}
+</style>
+<header class="nav"><div class="in">
+  <a class="logo" href="#inicio"><img src="assets/icon-192.png" alt="">IMPULSO</a>
+  <nav class="links" aria-label="Secciones"><a href="#problema">El problema</a><a href="#test">Test</a><a href="#causas">Causas</a><a href="#ciencia">Ciencia</a><a href="#como">Cómo funciona</a><a href="#instalar">Instalar</a></nav>
+  <a class="btn primary cta" href="https://davidcastilloe.github.io/Impulso/" style="min-height:40px;padding:8px 16px">Abrir la app</a>
+</div></header>
+
+<style>
+.hero{background:var(--navy);color:#fff;position:relative;overflow:hidden}
+.hero .wrap{display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:center}
+.hero h1{font-size:clamp(40px,6.4vw,72px);letter-spacing:-.02em}
+.hero h1 span{color:var(--celeste)}
+.hero .lead{color:#D6E2F5;margin:18px 0 26px}
+.hero .btns{display:flex;flex-wrap:wrap;gap:12px}
+.hero .note{margin-top:22px;color:#AFC3E6;font-size:14px}
+.phone{justify-self:center;position:relative;width:min(300px,78vw);aspect-ratio:585/1266;border-radius:38px;background:#0b1430;padding:10px;box-shadow:0 30px 60px rgba(0,0,0,.35),0 0 0 2px rgba(255,255,255,.12) inset}
+.phone img{width:100%;height:100%;object-fit:cover;border-radius:30px;display:block}
+.glow{position:absolute;width:520px;height:520px;border-radius:50%;background:radial-gradient(circle,rgba(39,188,238,.35),transparent 65%);right:-120px;top:-80px;pointer-events:none}
+.chev{position:absolute;left:-40px;bottom:-60px;width:320px;opacity:.12;pointer-events:none}
+.float{position:absolute;background:#fff;color:var(--ink);border-radius:14px;padding:10px 14px;font:600 14px Montserrat,Arial,sans-serif;box-shadow:0 10px 24px rgba(0,0,0,.25);white-space:nowrap}
+.float b{color:var(--verde)}
+.f1{left:-70px;top:22%}.f2{right:-60px;bottom:18%}
+@media(max-width:860px){.hero .wrap{grid-template-columns:1fr}.f1{left:-10px}.f2{right:-10px}}
+</style>
+<section class="band hero" id="inicio">
+  <div class="glow" aria-hidden="true"></div>
+  <svg class="chev" viewBox="0 0 512 512" aria-hidden="true"><path d="M146 330 L256 220 L366 330" fill="none" stroke="#fff" stroke-width="48" stroke-linecap="round" stroke-linejoin="round"/><path d="M146 410 L256 300 L366 410" fill="none" stroke="#fff" stroke-width="48" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  <div class="wrap">
+    <div>
+      <p class="kicker" style="color:var(--celeste)">Organización personal y autodisciplina</p>
+      <h1>Organiza lo que importa. <span>Cumple</span> lo que te propones.</h1>
+      <p class="lead">IMPULSO convierte tus intenciones en acciones: ordena tus responsabilidades, las distribuye en la semana, te acompaña al empezar y cada domingo te ayuda a reorganizar, sin culpas.</p>
+      <div class="btns"><a class="btn primary" href="#test">¿Cuánto procrastinas? Haz el test</a><a class="btn outline" href="#instalar">Instalar la app</a></div>
+      <p class="note">Proyecto de la Carrera de Psicología · Universidad Privada Domingo Savio · La Paz, 2026</p>
+    </div>
+    <div style="position:relative;justify-self:center">
+      <div class="phone"><img src="assets/app-hoy.jpg" alt="Pantalla Hoy de IMPULSO con las tareas del día y el avance semanal"></div>
+      <div class="float f1" aria-hidden="true">✓ Tarea completada</div>
+      <div class="float f2" aria-hidden="true">Semana: <b>6 de 15</b></div>
+    </div>
+  </div>
+</section>
+
+<style>
+.stats{grid-template-columns:repeat(3,1fr);margin-top:30px}
+.stat .n{font:700 clamp(36px,5vw,54px) Montserrat,Arial,sans-serif;color:var(--navy);line-height:1}
+:root[data-theme=dark] .stat .n{color:var(--celeste)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .stat .n{color:var(--celeste)}}
+.stat .l{color:var(--ink2);font-size:15px;margin-top:8px}
+.gap{display:grid;grid-template-columns:1fr auto 1fr;gap:16px;align-items:center;margin-top:34px}
+.gap .box{border-radius:16px;padding:18px;text-align:center;font:600 18px Montserrat,Arial,sans-serif}
+.gap .a{background:#E6F3FA;color:var(--navy)}.gap .b{background:#E3F5F2;color:#00594E}
+.gap .mid{text-align:center;color:var(--ink2);font-size:14px;max-width:220px}
+.gap .mid svg{display:block;margin:0 auto 4px}
+@media(max-width:720px){.stats{grid-template-columns:1fr}.gap{grid-template-columns:1fr}}
+</style>
+<section class="band" id="problema"><div class="wrap">
+  <p class="kicker">El problema</p>
+  <h2>No es pereza: es evitar el malestar</h2>
+  <p class="lead">Procrastinar es postergar de forma voluntaria algo que uno mismo se propuso, aun sabiendo que el retraso traerá consecuencias (Steel, 2007). Casi siempre se posterga lo que incomoda: la tarea difícil, aburrida o que da miedo hacer mal (Sirois y Pychyl, 2013).</p>
+  <div class="grid stats">
+    <div class="card stat"><div class="n">46%</div><div class="l">de estudiantes universitarios dice postergar siempre o casi siempre la redacción de trabajos (Solomon y Rothblum, 1984).</div></div>
+    <div class="card stat"><div class="n">6</div><div class="l">familias de causas encontramos en nuestra investigación: emocionales, cognitivas, digitales, del entorno, sociales e individuales.</div></div>
+    <div class="card stat"><div class="n">~66</div><div class="l">días, en promedio, tarda una conducta en volverse automática; no 21 como dice el mito (Lally et al., 2010).</div></div>
+  </div>
+  <div class="gap" role="img" aria-label="La brecha entre la intención y la acción">
+    <div class="box a">“Mañana empiezo”<div style="font:400 14px Arial;margin-top:4px">la intención</div></div>
+    <div class="mid"><svg width="120" height="28" viewBox="0 0 120 28" aria-hidden="true"><path d="M4 14h104" stroke="#C1C0C0" stroke-width="3" stroke-dasharray="6 6"/><path d="M104 6l10 8-10 8" fill="none" stroke="#C1C0C0" stroke-width="3"/></svg>la brecha que IMPULSO ayuda a cruzar</div>
+    <div class="box b">Tarea hecha hoy<div style="font:400 14px Arial;margin-top:4px">la acción</div></div>
+  </div>
+</div></section>
+
+<style>
+.test{background:var(--soft)}
+.test .wrap{display:grid;grid-template-columns:.8fr 1.2fr;gap:36px;align-items:start}
+.test .wrap>div:first-child{position:sticky;top:90px}
+@media(max-width:860px){.test .wrap>div:first-child{position:static}}
+.q{border-top:1px solid var(--line);padding:14px 0}
+.q:first-child{border-top:0}
+.q p{font-weight:600;margin-bottom:10px}
+.scale{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.scale label{position:relative}
+.scale input{position:absolute;opacity:0;inset:0}
+.scale span{display:block;text-align:center;border:1.5px solid var(--line);border-radius:10px;padding:9px 2px;font-size:13px;cursor:pointer;background:var(--card);min-height:44px;display:grid;place-items:center}
+.scale input:checked+span{background:var(--navy);border-color:var(--navy);color:#fff;font-weight:700}
+.scale input:focus-visible+span{outline:3px solid var(--celeste);outline-offset:2px}
+.prog{height:8px;background:var(--line);border-radius:99px;overflow:hidden;margin:6px 0 16px}
+.prog span{display:block;height:100%;background:var(--celeste);transition:width .3s}
+.result{display:none}
+.result.on{display:block;animation:rise .4s ease}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}}
+.meter{height:16px;border-radius:99px;background:linear-gradient(90deg,#00A08C,#27BCEE 50%,#D9822B);position:relative;margin:12px 0 4px}
+.meter i{position:absolute;top:-6px;width:4px;height:28px;background:var(--ink);border-radius:2px;transform:translateX(-2px)}
+.bars .row{display:grid;grid-template-columns:150px 1fr 38px;gap:10px;align-items:center;margin:6px 0;font-size:15px}
+.bars .t{height:10px;background:var(--line);border-radius:99px;overflow:hidden}
+.bars .t span{display:block;height:100%;background:var(--azul)}
+.bars .row.top .t span{background:var(--navy)}
+.bars .row.top{font-weight:700}
+@media(max-width:860px){.test .wrap{grid-template-columns:1fr}.bars .row{grid-template-columns:110px 1fr 34px}}
+</style>
+<section class="band test" id="test"><div class="wrap">
+  <div>
+    <p class="kicker">Test rápido</p>
+    <h2>¿Cuánto procrastinas y por qué?</h2>
+    <p class="lead">12 preguntas, unos 3 minutos. Te muestra tu nivel y la causa que más pesa en ti, y qué parte de IMPULSO te ayudaría primero.</p>
+    <p style="font-size:14px;color:var(--ink2)">Es un cuestionario orientativo de elaboración propia, basado en las causas de nuestra investigación. No es un diagnóstico ni una escala validada. Tus respuestas no se guardan ni se envían.</p>
+  </div>
+  <div class="card">
+    <form id="quiz" novalidate>
+      <div style="display:flex;justify-content:space-between;font-size:14px;color:var(--ink2)"><span>1 = Nunca · 5 = Siempre</span><span id="count">0 de 12</span></div>
+      <div class="prog"><span id="bar" style="width:0%"></span></div>
+      <div id="qs"></div>
+      <button class="btn dark" type="submit" style="width:100%;margin-top:10px">Ver mi resultado</button>
+      <p id="faltan" style="color:#B45309;font-size:14px;margin-top:8px" aria-live="polite"></p>
+    </form>
+    <div class="result" id="res" aria-live="polite"></div>
+  </div>
+</div></section>
+
+<style>
+.fish{background:var(--navy);color:#fff}
+.fish .lead{color:#D6E2F5}
+.fishbox{display:grid;grid-template-columns:1.35fr .65fr;gap:24px;margin-top:26px;align-items:start}
+.fig{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);border-radius:20px;padding:10px}
+.fig svg{width:100%;height:auto;display:block}
+.bone{cursor:pointer}
+.bone rect{fill:rgba(255,255,255,.08);stroke:rgba(255,255,255,.35);transition:fill .2s}
+.bone.on rect,.bone:hover rect{fill:#27BCEE;stroke:#27BCEE}
+.bone.on text,.bone:hover text{fill:#0b1a40}
+.bone:focus-visible rect{stroke:#fff;stroke-width:3}
+.panel{background:#fff;color:var(--ink);border-radius:20px;padding:22px;min-height:100%}
+:root[data-theme=dark] .panel{background:var(--card)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .panel{background:var(--card)}}
+.panel ul{padding-left:18px;margin:8px 0 14px}
+.panel .resp{background:#E3F5F2;color:#00594E;border-radius:12px;padding:12px 14px;font-size:15px}
+.chips{display:none;flex-wrap:wrap;gap:8px;margin-top:14px}
+.chips button{border:1.5px solid rgba(255,255,255,.4);background:transparent;color:#fff;border-radius:99px;padding:8px 14px;font:600 14px Montserrat,Arial,sans-serif;cursor:pointer;min-height:40px}
+.chips button[aria-pressed=true]{background:#27BCEE;border-color:#27BCEE;color:#0b1a40}
+@media(max-width:860px){.fishbox{grid-template-columns:1fr}.chips{display:flex}}
+</style>
+<section class="band fish" id="causas"><div class="wrap">
+  <p class="kicker" style="color:var(--celeste)">Análisis de causa y efecto</p>
+  <h2>¿Por qué procrastinamos?</h2>
+  <p class="lead">Nuestro diagrama de Ishikawa reúne seis familias de causas. Toca cada espina para ver qué la explica y cómo responde IMPULSO.</p>
+  <div class="fishbox">
+    <div class="fig"><svg id="fishsvg" viewBox="0 0 760 360" role="group" aria-label="Diagrama de Ishikawa de la procrastinación"></svg>
+      <div class="chips" id="chips"></div></div>
+    <div class="panel" id="panel" aria-live="polite"></div>
+  </div>
+</div></section>
+
+<style>
+.sci .grid{grid-template-columns:repeat(3,1fr)}
+.sci .card h3{margin-bottom:4px}
+.sci .who{color:var(--azul);font:600 14px Montserrat,Arial,sans-serif;margin-bottom:10px}
+.sci .card p{font-size:16px;color:var(--ink2)}
+.sci .card .use{color:var(--ink);font-size:15px;border-top:1px solid var(--line);padding-top:10px;margin:0}
+.sci .tracy{grid-column:1/-1;background:var(--navy);color:#fff;border:0;display:grid;grid-template-columns:auto 1fr;gap:20px;align-items:center}
+.sci .tracy p{color:#D6E2F5}
+.sci .tracy .q{font:700 clamp(22px,3vw,30px) Montserrat,Arial,sans-serif;color:#fff;line-height:1.2}
+@media(max-width:900px){.sci .grid{grid-template-columns:1fr 1fr}}
+@media(max-width:600px){.sci .grid{grid-template-columns:1fr}.sci .tracy{grid-template-columns:1fr}}
+</style>
+<section class="band sci" id="ciencia"><div class="wrap">
+  <p class="kicker">Fundamentación psicológica</p>
+  <h2>La ciencia detrás de IMPULSO</h2>
+  <div class="grid" style="margin-top:22px">
+    <div class="card tracy"><svg width="64" height="64" viewBox="0 0 512 512" aria-hidden="true"><path d="M146 330 L256 220 L366 330" fill="none" stroke="#fff" stroke-width="48" stroke-linecap="round" stroke-linejoin="round"/><path d="M146 410 L256 300 L366 410" fill="none" stroke="#27BCEE" stroke-width="48" stroke-linecap="round" stroke-linejoin="round"/><circle cx="256" cy="128" r="40" fill="#27BCEE"/></svg>
+      <div><p class="q">Sin excusas: la autodisciplina se entrena, no se trae de nacimiento.</p><p style="margin:0">Brian Tracy plantea metas escritas con plazo, hacer primero lo más importante (“la cena antes del postre”) y dejar la “Isla de Algún Día”. IMPULSO lleva esas ideas a acciones diarias.</p></div></div>
+    <div class="card"><h3>Teoría de la motivación temporal</h3><p class="who">Steel (2007)</p><p>Lo inmediato pesa más que lo lejano: una recompensa de hoy le gana a una meta del próximo mes.</p><p class="use"><b>En IMPULSO:</b> metas divididas en tareas de hoy y registro del uso de redes frente al tiempo en tareas.</p></div>
+    <div class="card"><h3>Regulación del ánimo</h3><p class="who">Sirois y Pychyl (2013)</p><p>Postergamos para sentirnos mejor ahora, a costa de nuestro “yo futuro”.</p><p class="use"><b>En IMPULSO:</b> el botón “Empezar” nombra la emoción y propone un arranque de solo 5 minutos.</p></div>
+    <div class="card"><h3>Intenciones de implementación</h3><p class="who">Gollwitzer (1999)</p><p>Decidir de antemano cuándo y dónde se hará algo multiplica la probabilidad de hacerlo.</p><p class="use"><b>En IMPULSO:</b> cada tarea tiene día, hora y duración; la IA propone el horario.</p></div>
+    <div class="card"><h3>Hábitos y contexto</h3><p class="who">Wood y Neal (2007)</p><p>Repetir una conducta en el mismo horario y lugar la vuelve automática.</p><p class="use"><b>En IMPULSO:</b> calendario semanal estable, rachas de constancia y modo enfoque.</p></div>
+    <div class="card"><h3>Gratificación diferida</h3><p class="who">Mischel et al. (1989)</p><p>Esperar por una recompensa mayor se aprende con estrategias, no solo con fuerza de voluntad.</p><p class="use"><b>En IMPULSO:</b> indicadores que muestran el progreso real y hacen visible la recompensa futura.</p></div>
+    <div class="card"><h3>Compromiso y coherencia</h3><p class="who">Cialdini (2001)</p><p>Un compromiso explícito, y mejor si es ante otros, aumenta la probabilidad de cumplirlo.</p><p class="use"><b>En IMPULSO:</b> confirmar el plan semanal y la revisión del domingo.</p></div>
+  </div>
+</div></section>
+
+<style>
+.how{background:var(--soft)}
+.steps{grid-template-columns:repeat(3,1fr);counter-reset:s;margin-top:24px}
+.step{position:relative;padding-top:56px}
+.step::before{counter-increment:s;content:counter(s);position:absolute;top:18px;left:22px;width:28px;height:28px;border-radius:50%;background:var(--navy);color:#fff;display:grid;place-items:center;font:700 14px Montserrat,Arial,sans-serif}
+.step p{color:var(--ink2);font-size:16px;margin:6px 0 0}
+.shots{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:40px;align-items:start}
+.shots figure{margin:0;text-align:center}
+.shots .phone{width:min(240px,70vw);box-shadow:0 18px 40px rgba(34,59,130,.25)}
+.shots figcaption{margin-top:12px;font-weight:700;font-family:Montserrat,Arial,sans-serif}
+.shots figcaption span{display:block;font:400 15px Arial;color:var(--ink2)}
+@media(max-width:860px){.steps{grid-template-columns:1fr 1fr}.shots{grid-template-columns:1fr}}
+@media(max-width:560px){.steps{grid-template-columns:1fr}}
+</style>
+<section class="band how" id="como"><div class="wrap">
+  <p class="kicker">Cómo funciona</p>
+  <h2>Un ciclo que se repite cada semana</h2>
+  <div class="grid steps">
+    <div class="card step"><h3>Configura</h3><p>Escribe hasta 8 áreas de tu vida con tus propios nombres y elige un plan de 1 a 3 meses.</p></div>
+    <div class="card step"><h3>Planifica</h3><p>Define metas por área y divídelas en tareas concretas con prioridad y duración.</p></div>
+    <div class="card step"><h3>Distribuye</h3><p>Ubica las tareas en el calendario o deja que la IA te proponga día y hora. Tú confirmas.</p></div>
+    <div class="card step"><h3>Hazlo</h3><p>Recibe recordatorios y usa “Empezar”: nombra tu emoción y arranca con 5 minutos.</p></div>
+    <div class="card step"><h3>Mide</h3><p>Mira cumplimiento, eficacia, eficiencia, constancia y avance por área, sin juicios.</p></div>
+    <div class="card step"><h3>Reorganiza</h3><p>Cada domingo decide qué hacer con lo pendiente: reprogramar, dividir o cancelar.</p></div>
+  </div>
+  <div class="shots">
+    <figure><div class="phone"><img src="assets/app-cal.jpg" alt="Calendario semanal de IMPULSO con la carga de cada área"></div><figcaption>Calendario<span>La carga de cada día y de cada área</span></figcaption></figure>
+    <figure><div class="phone"><img src="assets/app-org.jpg" alt="Pantalla Organizar mi semana con la propuesta de días y horas"></div><figcaption>Organizar mi semana<span>Propuesta de horario que tú ajustas</span></figcaption></figure>
+    <figure><div class="phone"><img src="assets/app-prog.jpg" alt="Indicadores de cumplimiento, eficacia, eficiencia y constancia"></div><figcaption>Progreso<span>Indicadores sin culpas</span></figcaption></figure>
+  </div>
+</div></section>
+
+<style>
+.plans .grid{grid-template-columns:repeat(3,1fr);margin-top:22px}
+.plan h3{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.badge{font:700 12px Montserrat,Arial,sans-serif;padding:4px 10px;border-radius:99px;white-space:nowrap}
+.ok{background:#E3F5F2;color:#00594E}.next{background:#FFF4E5;color:#7A3E00}
+.plan ul{padding-left:18px;margin:10px 0 0;color:var(--ink2);font-size:16px}
+.plan.cur{border:2px solid var(--azul)}
+@media(max-width:860px){.plans .grid{grid-template-columns:1fr}}
+</style>
+<section class="band plans" id="planes"><div class="wrap">
+  <p class="kicker">Alcance del prototipo</p>
+  <h2>Tres niveles, construidos por etapas</h2>
+  <p class="lead">Desarrollamos primero el núcleo común y luego fuimos sumando inteligencia artificial, como recomienda nuestro documento de requerimientos.</p>
+  <div class="grid">
+    <div class="card plan"><h3>Plan C <span class="badge ok">Funcionando</span></h3><ul><li>Áreas, metas y tareas</li><li>Calendario mensual, semanal y diario</li><li>Recordatorios e indicadores</li><li>Revisión del domingo</li><li>Registro del uso de aplicaciones</li></ul></div>
+    <div class="card plan cur"><h3>Plan B <span class="badge ok">Funcionando</span></h3><ul><li>Todo el Plan C</li><li>La IA propone el horario semanal según prioridades, fechas límite y horas libres</li><li>Nada cambia sin tu confirmación</li></ul></div>
+    <div class="card plan"><h3>Plan A <span class="badge next">Siguiente etapa</span></h3><ul><li>Chat de organización con IA</li><li>Ayuda para dividir tareas grandes</li><li>Panel automático de uso de apps (requiere app nativa de Android)</li></ul></div>
+  </div>
+</div></section>
+
+<style>
+.inst{background:var(--navy);color:#fff}
+.inst .wrap{display:grid;grid-template-columns:auto 1fr;gap:44px;align-items:center}
+.qr{background:#fff;border-radius:24px;padding:18px;width:min(260px,70vw)}
+.qr img{width:100%;display:block}
+.qr p{color:var(--navy);text-align:center;font:600 14px Montserrat,Arial,sans-serif;margin:10px 0 0}
+.os{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:22px 0}
+.os .card{background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.15);color:#fff}
+.os ol{margin:8px 0 0;padding-left:20px;color:#D6E2F5;font-size:16px}
+.url{font:600 15px Montserrat,Arial,sans-serif;color:var(--celeste);overflow-wrap:anywhere}
+@media(max-width:860px){.inst .wrap{grid-template-columns:1fr;justify-items:start}.os{grid-template-columns:1fr}}
+</style>
+<section class="band inst" id="instalar"><div class="wrap">
+  <div class="qr"><img src="assets/qr-app.svg" alt="Código QR para abrir la app IMPULSO"><p>Escanea con tu celular</p></div>
+  <div>
+    <p class="kicker" style="color:var(--celeste)">Gratis · Android, iPhone y computadora</p>
+    <h2>Instala IMPULSO en un minuto</h2>
+    <p class="lead" style="color:#D6E2F5">No necesitas tienda de aplicaciones: se instala desde el navegador, queda con su propio ícono y funciona sin internet. Tus datos se guardan solo en tu dispositivo.</p>
+    <div class="os">
+      <div class="card"><h3>Android</h3><ol><li>Abre el enlace en Chrome.</li><li>Toca el menú ⋮.</li><li>Elige “Instalar aplicación”.</li></ol></div>
+      <div class="card"><h3>iPhone</h3><ol><li>Abre el enlace en Safari.</li><li>Toca Compartir.</li><li>Elige “Agregar a pantalla de inicio”.</li></ol></div>
+    </div>
+    <a class="btn primary" href="https://davidcastilloe.github.io/Impulso/">Abrir IMPULSO</a>
+    <p class="url" style="margin-top:12px">davidcastilloe.github.io/Impulso</p>
+  </div>
+</div></section>
+
+<style>
+.refs{columns:2;column-gap:40px;font-size:15px;color:var(--ink2);padding:0;list-style:none;margin-top:16px}
+.refs li{break-inside:avoid;margin-bottom:12px;padding-left:2em;text-indent:-2em}
+.team{display:grid;grid-template-columns:1.1fr .9fr;gap:24px;align-items:start}
+.foot{border-top:4px solid var(--salud);padding:28px max(5vw,18px);display:flex;flex-wrap:wrap;gap:20px;align-items:center;justify-content:space-between;max-width:1180px;margin:0 auto}
+.foot img{width:96px;height:auto}
+.lema{font:600 20px Montserrat,Arial,sans-serif;color:var(--navy)}
+.lema b{color:var(--azul);font-size:1.25em}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .lema{color:#fff}}
+:root[data-theme=dark] .lema{color:#fff}
+@media(max-width:760px){.refs{columns:1}.team{grid-template-columns:1fr}}
+</style>
+<section class="band" id="equipo"><div class="wrap">
+  <div class="team">
+    <div>
+      <p class="kicker">Equipo</p>
+      <h2>Quiénes somos</h2>
+      <p>Somos estudiantes de la Carrera de Psicología de la Facultad de Ciencias de la Salud de la Universidad Privada Domingo Savio (UPDS), La Paz. IMPULSO es el prototipo de nuestro trabajo de Emprendedurismo “Sin excusas: la psicología de la autodisciplina”.</p>
+      <ul id="integrantes" style="padding-left:18px"><li>Integrante 1</li><li>Integrante 2</li><li>Integrante 3</li><li>Integrante 4</li></ul>
+      <p style="font-size:13px;color:var(--ink2)">Nombres por completar, en orden alfabético por primer apellido.</p>
+    </div>
+    <div class="card" style="background:var(--soft)">
+      <h3>Aviso importante</h3>
+      <p style="font-size:16px;color:var(--ink2);margin-top:8px">IMPULSO es una herramienta de organización personal. Sus indicadores y el test de esta página son orientativos: no reemplazan una evaluación psicológica. Si sientes que la postergación, el estrés o el ánimo te sobrepasan, busca apoyo profesional en tu universidad o centro de salud.</p>
+    </div>
+  </div>
+  <h3 style="margin-top:40px">Referencias</h3>
+  <ul class="refs">
+    <li>Cialdini, R. B. (2001). <i>Influence: Science and practice</i> (4th ed.). Allyn &amp; Bacon.</li>
+    <li>Dominguez-Lara, S. A., Villegas, G., y Centeno, S. B. (2014). Procrastinación académica: validación de una escala en una muestra de estudiantes de una universidad privada. <i>Liberabit, 20</i>(2), 293–304.</li>
+    <li>Gollwitzer, P. M. (1999). Implementation intentions: Strong effects of simple plans. <i>American Psychologist, 54</i>(7), 493–503.</li>
+    <li>Lally, P., van Jaarsveld, C. H. M., Potts, H. W. W., y Wardle, J. (2010). How are habits formed: Modelling habit formation in the real world. <i>European Journal of Social Psychology, 40</i>(6), 998–1009.</li>
+    <li>Mischel, W., Shoda, Y., y Rodriguez, M. L. (1989). Delay of gratification in children. <i>Science, 244</i>(4907), 933–938.</li>
+    <li>Sirois, F., y Pychyl, T. (2013). Procrastination and the priority of short-term mood regulation: Consequences for future self. <i>Social and Personality Psychology Compass, 7</i>(2), 115–127.</li>
+    <li>Solomon, L. J., y Rothblum, E. D. (1984). Academic procrastination: Frequency and cognitive-behavioral correlates. <i>Journal of Counseling Psychology, 31</i>(4), 503–509.</li>
+    <li>Steel, P. (2007). The nature of procrastination: A meta-analytic and theoretical review of quintessential self-regulatory failure. <i>Psychological Bulletin, 133</i>(1), 65–94.</li>
+    <li>Tracy, B. (2010). <i>No excuses! The power of self-discipline</i>. Vanguard Press.</li>
+    <li>Wood, W., y Neal, D. T. (2007). A new look at habits and the habit–goal interface. <i>Psychological Review, 114</i>(4), 843–863.</li>
+  </ul>
+</div></section>
+
+<footer>
+  <div class="foot">
+    <div style="display:flex;align-items:center;gap:16px"><img src="assets/upds-isologo.png" alt="Isologo de la Universidad Privada Domingo Savio"><div><div class="lema">Profesionales <b>+</b> humanos</div><div style="font-size:14px;color:var(--ink2)">Carrera de Psicología · Facultad de Ciencias de la Salud</div></div></div>
+    <div style="font-size:14px;color:var(--ink2)">IMPULSO · Proyecto académico de Emprendedurismo · La Paz, 2026</div>
+  </div>
+</footer>
+
+<script>
+{
+  /* ── Test rápido ── */
+  const CAUSAS = {
+    emocional: { n: 'Emocional', app: 'el botón “Empezar”: nombras la emoción y arrancas con solo 5 minutos.' },
+    cognitiva: { n: 'Cognitiva', app: 'dividir cada meta en tareas pequeñas con día, hora y duración.' },
+    digital: { n: 'Digital', app: 'el registro de uso de aplicaciones y el temporizador de enfoque.' },
+    contextual: { n: 'Del entorno', app: 'el calendario semanal con horarios estables y la propuesta de horario con IA.' },
+    social: { n: 'Social', app: 'el compromiso semanal: confirmar tu plan y revisarlo cada domingo.' },
+    individual: { n: 'Individual', app: 'los indicadores de progreso y las rachas de constancia, que muestran avances reales.' }
+  };
+  const PREG = [
+    ['emocional', 'Postergo las tareas que me generan ansiedad, aburrimiento o miedo a hacerlas mal.'],
+    ['cognitiva', 'Me cuesta saber por dónde empezar una tarea grande.'],
+    ['digital', 'Reviso el celular o las redes cuando debería estar estudiando o trabajando.'],
+    ['contextual', 'Estudio o trabajo en lugares con ruido o interrupciones.'],
+    ['social', 'Si nadie me pide cuentas, dejo las tareas para después.'],
+    ['individual', 'Creo que rindo mejor bajo presión, a último momento.'],
+    ['emocional', 'Cuando una tarea me incomoda, busco algo más agradable para sentirme mejor.'],
+    ['cognitiva', 'Pienso que mañana tendré más ganas o más tiempo.'],
+    ['digital', 'Una notificación me saca fácilmente de lo que estoy haciendo.'],
+    ['contextual', 'No tengo horarios fijos para mis responsabilidades.'],
+    ['social', 'Me cuesta decir que no a planes o pedidos cuando tengo pendientes.'],
+    ['individual', 'Abandono mis metas cuando no veo resultados rápidos.']
+  ];
+  const ETQ = ['Nunca', 'Casi nunca', 'A veces', 'Casi siempre', 'Siempre'];
+  const qs = document.getElementById('qs');
+  qs.innerHTML = PREG.map(([c, t], i) => `<fieldset class="q" style="border:0;margin:0;padding:14px 0;${i ? 'box-shadow:0 -1px 0 var(--line)' : ''}"><legend style="padding:0"><p style="margin:0 0 10px;font-weight:600">${i + 1}. ${t}</p></legend><div class="scale">${ETQ.map((e, v) => `<label><input type="radio" name="q${i}" value="${v + 1}" aria-label="${e}"><span>${v + 1}<br><small>${e}</small></span></label>`).join('')}</div></fieldset>`).join('');
+  const form = document.getElementById('quiz');
+  const upd = () => { const n = PREG.filter((_, i) => form['q' + i].value).length; document.getElementById('count').textContent = `${n} de 12`; document.getElementById('bar').style.width = (n / 12 * 100) + '%'; };
+  form.addEventListener('change', upd);
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const vals = PREG.map((_, i) => Number(form['q' + i].value || 0));
+    const faltan = vals.filter((v) => !v).length;
+    if (faltan) { document.getElementById('faltan').textContent = `Te ${faltan === 1 ? 'falta 1 pregunta' : 'faltan ' + faltan + ' preguntas'}.`; return; }
+    document.getElementById('faltan').textContent = '';
+    const total = vals.reduce((a, b) => a + b, 0);
+    const pct = Math.round((total - 12) / 48 * 100);
+    const nivel = total <= 27 ? ['bajo', 'Postergas poco. Mantén tus rutinas y usa IMPULSO para sostenerlas.'] : total <= 43 ? ['moderado', 'Postergas con frecuencia en algunas situaciones. Planificar con día y hora puede marcar la diferencia.'] : ['alto', 'La postergación te está costando. No es falta de voluntad: hay causas concretas que se pueden trabajar.'];
+    const por = {};
+    PREG.forEach(([c], i) => { por[c] = (por[c] || 0) + vals[i]; });
+    const orden = Object.entries(por).sort((a, b) => b[1] - a[1]);
+    const top = orden[0][0];
+    const res = document.getElementById('res');
+    res.innerHTML = `<h3>Tu nivel de postergación: ${nivel[0]}</h3>
+      <div class="meter" role="img" aria-label="Nivel ${pct} de 100"><i style="left:${pct}%"></i></div>
+      <div style="display:flex;justify-content:space-between;font-size:13px;color:var(--ink2)"><span>Bajo</span><span>Moderado</span><span>Alto</span></div>
+      <p style="margin-top:12px">${nivel[1]}</p>
+      <p style="font-weight:700;margin:14px 0 4px">Lo que más pesa en ti</p>
+      <div class="bars">${orden.map(([c, v]) => `<div class="row ${c === top ? 'top' : ''}"><span>${CAUSAS[c].n}</span><div class="t"><span style="width:${(v - 2) / 8 * 100}%"></span></div><span>${v}/10</span></div>`).join('')}</div>
+      <p style="background:#E3F5F2;color:#00594E;border-radius:12px;padding:12px 14px;margin-top:14px">Para la causa <b>${CAUSAS[top].n.toLowerCase()}</b>, empieza por ${CAUSAS[top].app}</p>
+      <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:8px"><a class="btn dark" href="https://davidcastilloe.github.io/Impulso/">Probar IMPULSO</a><button class="btn" type="button" id="otra" style="background:transparent;color:var(--azul);border:1.5px solid var(--line)">Repetir el test</button></div>
+      <p style="font-size:13px;color:var(--ink2);margin-top:12px">Resultado orientativo, no clínico.</p>`;
+    form.style.display = 'none'; res.classList.add('on');
+    res.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    document.getElementById('otra').addEventListener('click', () => { form.reset(); upd(); res.classList.remove('on'); form.style.display = ''; });
+  });
+
+  /* ── Ishikawa interactivo ── */
+  const ESP = [
+    { k: 'emocional', t: 'Emocional', sub: ['Ansiedad o miedo a hacerlo mal', 'Aburrimiento ante la tarea', 'Buscar alivio inmediato'], r: 'Botón “Empezar”: registra la emoción y propone un arranque de 5 minutos con temporizador.' },
+    { k: 'cognitiva', t: 'Cognitiva', sub: ['No saber por dónde empezar', 'Subestimar el tiempo necesario', 'Creer que mañana habrá más ganas'], r: 'Metas divididas en tareas concretas, con duración estimada y fecha límite.' },
+    { k: 'digital', t: 'Digital', sub: ['Redes sociales siempre a mano', 'Notificaciones que interrumpen', 'Recompensa inmediata del celular'], r: 'Registro del uso de aplicaciones comparado con el tiempo en tareas, y modo enfoque.' },
+    { k: 'contextual', t: 'Entorno', sub: ['Espacios con ruido o interrupciones', 'Horarios irregulares', 'Muchas responsabilidades a la vez'], r: 'Calendario semanal con horas libres, avisos de sobrecarga y propuesta de horario con IA.' },
+    { k: 'social', t: 'Social', sub: ['Nadie pide cuentas del avance', 'Dificultad para decir que no', 'Normalización de “dejarlo para último”'], r: 'Compromiso explícito: confirmar el plan y revisarlo cada domingo.' },
+    { k: 'individual', t: 'Individual', sub: ['Creer que se rinde mejor bajo presión', 'Abandonar al no ver resultados rápidos', 'Baja percepción de progreso'], r: 'Indicadores de cumplimiento, constancia y evolución semanal, sin mensajes de culpa.' }
+  ];
+  const svg = document.getElementById('fishsvg');
+  const pos = [[150, 70], [330, 70], [510, 70], [150, 290], [330, 290], [510, 290]];
+  let s = `<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#27BCEE"/></marker></defs>
+    <line x1="40" y1="180" x2="600" y2="180" stroke="#27BCEE" stroke-width="5" marker-end="url(#ar)"/>
+    <path d="M606 120 h120 a14 14 0 0 1 14 14 v92 a14 14 0 0 1 -14 14 h-120 z" fill="#fff"/>
+    <text x="673" y="160" text-anchor="middle" font-family="Montserrat,Arial" font-weight="700" font-size="15" fill="#223B82">Procrastinación</text>
+    <text x="673" y="180" text-anchor="middle" font-family="Montserrat,Arial" font-weight="700" font-size="15" fill="#223B82">y abandono</text>
+    <text x="673" y="200" text-anchor="middle" font-family="Montserrat,Arial" font-weight="700" font-size="15" fill="#223B82">de metas</text>
+    <text x="673" y="222" text-anchor="middle" font-family="Arial" font-size="12" fill="#55607A">universitarios 18–25</text>`;
+  ESP.forEach((e, i) => {
+    const [x, y] = pos[i];
+    const up = y < 180;
+    s += `<line x1="${x + 30}" y1="${up ? y + 22 : y - 22}" x2="${x + 100}" y2="180" stroke="rgba(255,255,255,.55)" stroke-width="2.5"/>`;
+    s += `<g class="bone" data-k="${e.k}" tabindex="0" role="button" aria-label="Causa ${e.t}"><rect x="${x - 60}" y="${y - 22}" width="150" height="44" rx="12"/><text x="${x + 15}" y="${y + 6}" text-anchor="middle" font-family="Montserrat,Arial" font-weight="700" font-size="16" fill="#fff">${e.t}</text></g>`;
+  });
+  svg.innerHTML = s;
+  const panel = document.getElementById('panel');
+  const chips = document.getElementById('chips');
+  chips.innerHTML = ESP.map((e) => `<button type="button" data-k="${e.k}" aria-pressed="false">${e.t}</button>`).join('');
+  const show = (k) => {
+    const e = ESP.find((x) => x.k === k);
+    panel.innerHTML = `<p class="kicker" style="margin:0 0 6px">Causa</p><h3 style="font-size:24px">${e.t}</h3><ul>${e.sub.map((x) => `<li>${x}</li>`).join('')}</ul><div class="resp"><b>Cómo responde IMPULSO:</b> ${e.r}</div>`;
+    svg.querySelectorAll('.bone').forEach((b) => b.classList.toggle('on', b.dataset.k === k));
+    chips.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.k === k));
+  };
+  svg.addEventListener('click', (ev) => { const b = ev.target.closest('.bone'); if (b) show(b.dataset.k); });
+  svg.addEventListener('keydown', (ev) => { const b = ev.target.closest('.bone'); if (b && (ev.key === 'Enter' || ev.key === ' ')) { ev.preventDefault(); show(b.dataset.k); } });
+  chips.addEventListener('click', (ev) => { const b = ev.target.closest('button'); if (b) show(b.dataset.k); });
+  show('emocional');
+}
+</script>
+</body>
+</html>

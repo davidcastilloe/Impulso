@@ -9,7 +9,7 @@
 (function () {
 
   /* ───────────────────────── Constantes ───────────────────────── */
-  const APP_VERSION = '1.1 · Plan B';
+  const APP_VERSION = '1.2 · Plan B';
   // Dirección del servicio de IA (Cloudflare Worker). Se puede cambiar en Ajustes.
   const AI_ENDPOINT_DEFAULT = 'https://impulso-ia.castillodavid.workers.dev';
   const KEY = 'impulso.v1';
@@ -349,6 +349,7 @@
         <p class="small muted">Tus datos se guardan solo en este dispositivo.</p>
         <button class="btn dark block" type="submit">Continuar</button>
       </form>
+      ${isStandalone() ? '' : '<button class="btn light block" data-a="instalar">Instalar IMPULSO en este dispositivo</button>'}
       <p class="small" style="color:#D6E2F5;text-align:center">Proyecto académico · Carrera de Psicología · UPDS</p>
     </section>`;
   }
@@ -396,6 +397,7 @@
     const greet = new Date().getHours() < 12 ? 'Buenos días' : new Date().getHours() < 19 ? 'Buenas tardes' : 'Buenas noches';
     return `${header(`${greet}, ${esc(S.profile.name)}`, fmtLong(t).replace(/^./, (c) => c.toUpperCase()), { right: ring(sw.pct) })}
     <div class="content">
+      ${installBanner()}
       ${esDomingo && !revisada ? `<div class="banner info"><div><b>Es domingo: revisa tu semana</b><div class="small">Mira lo que cumpliste y reorganiza lo pendiente.</div></div><a class="btn small dark" href="#revision">Revisar</a></div>` : ''}
       ${venc.length ? `<div class="banner aviso"><div><b>${venc.length} ${venc.length === 1 ? 'tarea vencida' : 'tareas vencidas'}</b><div class="small">Puedes reprogramarlas sin culpa: el plan se ajusta.</div></div><a class="btn small light" href="#revision">Reorganizar</a></div>` : ''}
       <section class="card" aria-labelledby="h-hoy">
@@ -873,7 +875,7 @@
       ['#ajustes', I.ajustes, 'Ajustes', 'Perfil, horas libres, recordatorios y datos'],
       ['#acerca', I.info, 'Acerca de IMPULSO', 'Proyecto académico · UPDS']
     ];
-    return `${header('Más', '')}<div class="content"><div class="card"><ul class="menu">${items.map(([h, ic, t, d]) => `<li><a href="${h}"><span class="ic">${ic}</span><span><b>${t}</b><span class="small muted">${d}</span></span></a></li>`).join('')}</ul></div></div>`;
+    return `${header('Más', '')}<div class="content">${isStandalone() ? '' : '<button class="btn dark block" data-a="instalar">Instalar IMPULSO en este dispositivo</button>'}<div class="card"><ul class="menu">${items.map(([h, ic, t, d]) => `<li><a href="${h}"><span class="ic">${ic}</span><span><b>${t}</b><span class="small muted">${d}</span></span></a></li>`).join('')}</ul></div></div>`;
   }
 
   function vAjustes() {
@@ -1049,6 +1051,33 @@
   }
   function stopTimer() { if (timer && timer.iv) clearInterval(timer.iv); timer = null; }
 
+  /* ───────────────────────── Instalar la app ───────────────────────── */
+  let installEvt = null;
+  const isStandalone = () => (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
+  const isIOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); installEvt = e; if (S.profile) render(); });
+  window.addEventListener('appinstalled', () => { installEvt = null; S.settings.installed = true; save(); toast('¡IMPULSO quedó instalada! Búscala en tu pantalla de inicio.', 'ok'); render(); });
+  function installBanner() {
+    if (isStandalone() || S.settings.installed || S.settings.hideInstall) return '';
+    return `<div class="banner info"><div><b>Instala IMPULSO en tu celular</b><div class="small">Con su propio ícono y funciona sin internet.</div></div><div class="btn-row" style="flex-wrap:nowrap"><button class="btn small dark" data-a="instalar">Instalar</button><button class="x" data-a="ocultarInstalar" aria-label="Ocultar aviso de instalación" style="width:32px;height:32px;font-size:16px">×</button></div></div>`;
+  }
+  async function doInstall() {
+    if (installEvt) {
+      installEvt.prompt();
+      try { const r = await installEvt.userChoice; if (r && r.outcome === 'accepted') { S.settings.installed = true; save(); } } catch (e) { /* sin respuesta */ }
+      installEvt = null; render(); return;
+    }
+    const ios = isIOS();
+    openModal('Instalar IMPULSO', ios
+      ? `<p>En iPhone se instala desde <b>Safari</b> en dos pasos:</p>
+         <ol style="padding-left:20px;display:grid;gap:10px"><li>Toca el botón <b>Compartir</b> <span aria-hidden="true" style="display:inline-grid;place-items:center;width:28px;height:28px;border:1.5px solid var(--borde);border-radius:8px;vertical-align:middle">⬆︎</span> en la barra de Safari.</li>
+         <li>Desliza y toca <b>Agregar a pantalla de inicio</b> → <b>Agregar</b>.</li></ol>
+         <p class="small muted">Si abriste IMPULSO desde otra app (WhatsApp, Instagram), primero ábrela en Safari.</p>`
+      : `<p>Tu navegador todavía no ofreció la instalación directa. Puedes hacerlo así:</p>
+         <ol style="padding-left:20px;display:grid;gap:10px"><li>Abre el menú <b>⋮</b> del navegador (arriba a la derecha).</li><li>Toca <b>Instalar aplicación</b> o <b>Agregar a pantalla principal</b>.</li></ol>
+         <p class="small muted">Funciona en Chrome, Edge y Samsung Internet. Si abriste IMPULSO desde WhatsApp, ábrela primero en Chrome.</p>`);
+  }
+
   /* ───────────────────────── Recordatorios ───────────────────────── */
   async function notify(title, body, url) {
     if (!S.settings.notif || !('Notification' in window) || Notification.permission !== 'granted') { toast(`${title}: ${body}`); return; }
@@ -1176,6 +1205,8 @@
 
   /* ───────────────────────── Acciones ───────────────────────── */
   const A = {
+    instalar() { doInstall(); },
+    ocultarInstalar() { S.settings.hideInstall = true; save(); render(); },
     askYes() { const fn = askFn; askFn = null; closeModal(); if (fn) fn(); },
     backdrop(el, e) { if (e.target === el) closeModal(); },
     closeModal() { closeModal(); },

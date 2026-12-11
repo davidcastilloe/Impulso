@@ -22,6 +22,10 @@ Proyecto académico de la materia Emprendedurismo · Carrera de Psicología · F
 - Registro manual del uso de aplicaciones (desde Bienestar digital o Tiempo en pantalla).
 - Funciona sin internet una vez instalada.
 
+## Página web de presentación
+
+La carpeta [`web/`](web/) contiene la página que presenta IMPULSO (problema, test rápido, Ishikawa interactivo, fundamentación, cómo funciona, instalación con QR y referencias). Se publica en `https://davidcastilloe.github.io/Impulso/web/`.
+
 ## Publicar en GitHub Pages
 
 1. Crea un repositorio público llamado `impulso-app`.
