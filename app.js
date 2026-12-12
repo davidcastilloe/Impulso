@@ -1112,7 +1112,6 @@
         <p class="small">Proyecto de estudiantes de la Carrera de Psicología · Facultad de Ciencias de la Salud · Materia: Emprendedurismo · La Paz, 2026.</p>
         <p class="small muted">Basado en la investigación “Sin excusas: la psicología de la autodisciplina” (Tracy, 2011; Steel, 2007; Sirois y Pychyl, 2013; Gollwitzer, 1999; Wood y Neal, 2007; Cialdini, 2001).</p>
         <p class="lema-upds">Profesionales <b>+</b> humanos</p>
-        <div class="hecho" role="img" aria-label="Creado en Bolivia, La Paz 2026"><span class="fl" aria-hidden="true"><i></i><i></i><i></i></span><span>Creado en Bolivia<small>La Paz, 2026 · estudiantes UPDS</small></span></div>
       </section>
       <section class="card"><h3>Cómo te ayuda</h3>
         <ul class="small" style="padding-left:18px;margin:0">
