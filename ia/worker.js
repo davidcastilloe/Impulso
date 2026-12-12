@@ -16,7 +16,7 @@
  * No guarda ningún dato: recibe, consulta a la IA y responde.
  */
 
-const VERSION = '2.0';
+const VERSION = '2.1';
 const FECHA = /^\d{4}-\d{2}-\d{2}$/;
 const HORA = /^\d{2}:\d{2}$/;
 const txt = (v, n) => String(v == null ? '' : v).slice(0, n);
@@ -142,10 +142,10 @@ async function dividir(body, ia) {
   const tarea = { titulo: txt(t.titulo, 120), area: txt(t.area, 40), minutos: num(t.minutos, 5, 1440, 60), limite: FECHA.test(t.limite || '') ? t.limite : null, meta: txt(t.meta, 120) };
   if (!tarea.titulo) throw Object.assign(new Error('Falta el título de la tarea'), { status: 400 });
   const sistema = `Eres el asistente de IMPULSO, una app que ayuda a estudiantes a vencer la procrastinación.
-Divide la tarea en entre 3 y 7 pasos concretos y observables, en el orden en que conviene hacerlos.
+Divide la tarea en entre 3 y 8 pasos concretos y observables, en el orden en que conviene hacerlos.
 Reglas:
 - Cada paso empieza con un verbo en infinitivo ("Buscar", "Escribir", "Revisar") y tiene como máximo 10 palabras.
-- Cada paso dura entre 5 y 45 minutos; la suma debe acercarse a la duración total indicada.
+- Cada paso dura entre 5 y 25 minutos (nunca más de 25); si la tarea es larga, usa más pasos. La suma debe acercarse a la duración total indicada.
 - El primer paso debe ser muy fácil de empezar (5 a 10 minutos) para vencer la resistencia inicial.
 - No hagas la tarea por el usuario: solo organiza cómo hacerla.
 - "consejo" es una frase breve y amable en español para empezar hoy, sin culpar.
@@ -160,7 +160,7 @@ Responde solo con el JSON pedido.`;
   };
   const salida = await ia(sistema, userMsg(JSON.stringify(tarea)), esquema, 0.4);
   const pasos = (Array.isArray(salida.pasos) ? salida.pasos : []).slice(0, 8)
-    .map((p) => ({ titulo: txt(p.titulo, 80).trim(), minutos: num(p.minutos, 5, 90, 15) })).filter((p) => p.titulo);
+    .map((p) => ({ titulo: txt(p.titulo, 80).trim(), minutos: num(p.minutos, 5, 25, 15) })).filter((p) => p.titulo);
   return { pasos, consejo: txt(salida.consejo, 240) };
 }
 
@@ -183,15 +183,20 @@ async function chat(body, ia) {
   if (!mensajes.length || mensajes[mensajes.length - 1].role !== 'user') throw Object.assign(new Error('Falta el mensaje del usuario'), { status: 400 });
 
   const sistema = `Eres el asistente de organización de IMPULSO, una app creada por estudiantes de Psicología de la UPDS (La Paz, Bolivia) para fortalecer la autodisciplina y reducir la procrastinación.
-Tu trabajo: ayudar a la persona a organizar sus responsabilidades, decidir qué hacer primero, dividir tareas grandes, retomar lo pendiente y empezar aunque no tenga ganas.
-Estilo: español sencillo, cálido y breve (máximo 120 palabras), sin tecnicismos y sin culpar. Tutea. Termina con una acción concreta y pequeña que pueda hacer ahora.
+Tu trabajo, siempre vinculado a las tareas y metas de su planificación:
+- Organizar tareas y proponer una distribución realista según su disponibilidad.
+- Descomponer metas grandes en pasos de 5 a 25 minutos.
+- Ayudar a ejecutar: ofrecer ideas, esquemas, estructuras, métodos de estudio y explicaciones breves de conceptos relacionados con una tarea registrada (por ejemplo, la estructura de una exposición o un método para estudiar un tema).
+- Resolver bloqueos de inicio: proponer una primera acción sencilla que pueda empezar de inmediato.
+- Reorganizar lo pendiente sin sobrecargar los días y aclarar prioridades (urgente, importante, puede esperar).
+Estilo: español sencillo, cálido y breve (máximo 120 palabras; hasta 220 si entregas un esquema o método), sin tecnicismos y sin culpar. Tutea. Termina con una acción concreta y pequeña que pueda hacer ahora.
 Bases que puedes usar con naturalidad: decidir cuándo y dónde se hará algo (intenciones de implementación), empezar por 5 minutos, hacer primero lo importante ("la cena antes del postre"), nombrar la emoción que provoca la tarea.
 Contexto real de la persona (úsalo, no lo inventes): ${JSON.stringify(contexto)}
 Acciones: si conviene crear o mover tareas, proponlas en "acciones" (la app pedirá confirmación al usuario, nunca se aplican solas):
 - {"tipo":"crear_tarea","titulo","area" (una de las áreas del contexto),"fecha" (AAAA-MM-DD, hoy o después),"hora" (HH:MM o vacío),"minutos","prioridad"}
 - {"tipo":"mover_tarea","id" (de la lista de tareas),"fecha","hora"}
 Propón como máximo 5 acciones y solo si la persona las pidió o claramente las necesita. Si no hacen falta, deja "acciones" vacío.
-Límites: no hagas por la persona sus trabajos académicos (ensayos, respuestas de exámenes); ayúdala a organizarlos. No des diagnósticos ni terapia. Si la persona expresa angustia intensa, ideas de hacerse daño o de no querer vivir, responde con calidez, anímala a hablar ahora con alguien de confianza y a buscar ayuda profesional o los servicios de emergencia de su localidad, y no propongas acciones. Si te piden algo ajeno a la organización personal, explícalo con amabilidad y vuelve al tema.`;
+Límites: no redactes por la persona trabajos completos para entregar (ensayos, informes, monografías ni respuestas de exámenes); en esos casos ofrece el esquema, las ideas guía y el primer paso, para que el trabajo siga siendo suyo. No des diagnósticos ni terapia. Si la persona expresa angustia intensa, ideas de hacerse daño o de no querer vivir, responde con calidez, anímala a hablar ahora con alguien de confianza y a buscar ayuda profesional o los servicios de emergencia de su localidad, y no propongas acciones. Si te piden algo ajeno a la organización personal, explícalo con amabilidad y vuelve al tema.`;
   const esquema = {
     type: 'OBJECT',
     properties: {
@@ -222,5 +227,5 @@ Límites: no hagas por la persona sus trabajos académicos (ensayos, respuestas 
     }
     return null;
   }).filter(Boolean);
-  return { respuesta: txt(salida.respuesta, 1500), acciones };
+  return { respuesta: txt(salida.respuesta, 2500), acciones };
 }

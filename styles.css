@@ -336,3 +336,4 @@ details.help summary { cursor: pointer; font-weight: 700; color: var(--azul-oscu
 .composer { position: sticky; bottom: calc(var(--nav-h) + 10px + env(safe-area-inset-bottom)); display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; background: var(--bg); padding: 8px 0; z-index: 5; }
 .composer textarea { min-height: 48px; max-height: 140px; resize: none; }
 a.banner { color: var(--azul-oscuro); }
+.compromiso { border-top: 4px solid var(--azul); }

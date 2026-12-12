@@ -9,7 +9,7 @@
 (function () {
 
   /* ───────────────────────── Constantes ───────────────────────── */
-  const APP_VERSION = '2.0 · Plan A';
+  const APP_VERSION = '2.1 · Plan A';
   // Dirección del servicio de IA (Cloudflare Worker). Se puede cambiar en Ajustes.
   const AI_ENDPOINT_DEFAULT = 'https://impulso-ia.castillodavid.workers.dev';
   const KEY = 'impulso.v1';
@@ -96,7 +96,7 @@
       profile: null,
       settings: { notif: false, lead: 15, hours: [4, 4, 4, 4, 4, 3, 2], lastDaily: null, aiEndpoint: '', aiConsent: false, franja: 'tarde' },
       plan: { start: monthOf(today()), months: 1 },
-      areas: [], goals: [], tasks: [], usage: [], moods: [], reviews: [], misses: [], chat: [], notified: {}
+      areas: [], goals: [], tasks: [], usage: [], moods: [], reviews: [], misses: [], chat: [], compromisos: [], notified: {}
     };
   }
   let memoria = null; // respaldo si el navegador bloquea el almacenamiento
@@ -407,6 +407,7 @@
         ${ov.length ? `<p class="warn">⚠ Hay tareas que se superponen en horario.</p>` : ''}
         ${list.length ? `<ul class="tasks">${list.map((x) => taskItem(x)).join('')}</ul>` : `<div class="empty">No tienes tareas para hoy.<br><button class="link" data-a="newTask" data-date="${t}">Agregar una tarea</button></div>`}
       </section>
+      ${compromisoCard(ws, true)}
       <section class="card"><div class="card-head"><h2>Esta semana</h2><a class="link" href="#progreso">Ver progreso</a></div>
         <p class="small">${sw.total ? `Completaste <b>${sw.done} de ${sw.total}</b> tareas programadas.` : 'Aún no programaste tareas esta semana.'}</p>
         ${bar(sw.pct, 'verde')}
@@ -643,9 +644,13 @@
           <div><div class="pill-n" style="font-size:1.4rem">${s.pend + s.venc}</div><div class="small muted">pendientes o vencidas</div></div>
         </div>
         <p class="small" style="margin-top:8px">Reprogramadas: <b>${s.reprog}</b> · Parciales: <b>${s.parcial}</b> · Cumplimiento: <b>${s.pct == null ? '–' : s.pct + ' %'}</b></p></section>
-      <section class="card"><div class="step-title"><span class="step-n">2</span><h2>Áreas</h2></div>
+      <section class="card"><div class="step-title"><span class="step-n">2</span><h2>Tu compromiso</h2></div>
+        ${compromisoDe(ws) ? (() => { const c = compromisoDe(ws); const e = compromisoEstado(c); const fin6 = addDays(ws, 6); if (today() < fin6) { const dl = Math.round((parse(fin6) - parse(today())) / 864e5); return `<div class="banner info small"><div><b>Tu compromiso sigue en curso</b><div>Meta: ${c.umbral} % · Vas: ${e.pctAct} %. ${dl === 1 ? 'Queda 1 día' : `Quedan ${dl} días`}: el resultado se define el domingo.</div><div>Si no lo cumples: <b>${esc(c.consecuencia)}</b>.</div></div></div>`; } return `<div class="banner ${e.ok ? 'ok' : 'aviso'} small"><div><b>${e.ok ? '✓ Cumpliste tu compromiso' : 'No alcanzaste tu compromiso esta vez'}</b><div>Meta: ${c.umbral} % · Lograste: ${e.pctAct} %.</div>${e.ok ? '<div>Puedes abrir el sobre del kit y romperlo: la consecuencia no aplica.</div>' : `<div>Consecuencia acordada: <b>${esc(c.consecuencia)}</b>. Cúmplela sin culparte y ajusta el plan de la próxima semana.</div>`}</div></div>`; })() : '<p class="small muted">No registraste un compromiso esta semana. Puedes hacer uno para la próxima desde la pantalla Hoy.</p>'}
+      </section>
+      <section class="card"><div class="step-title"><span class="step-n">3</span><h2>Pantalla frente a tareas</h2></div>${pantallaVsTareas(ws)}</section>
+      <section class="card"><div class="step-title"><span class="step-n">4</span><h2>Áreas</h2></div>
         ${rows.length ? `<p class="small">Mayor cumplimiento: <b>${esc(rows[0].a.name)}</b> (${rows[0].s.pct} %).${rows.length > 1 ? ` Menor cumplimiento: <b>${esc(rows[rows.length - 1].a.name)}</b> (${rows[rows.length - 1].s.pct} %).` : ''}</p>${areaBars(ws, addDays(ws, 6))}` : '<p class="small muted">No hubo tareas programadas esta semana.</p>'}</section>
-      <section class="card"><div class="step-title"><span class="step-n">3</span><h2>Decide qué hacer con lo pendiente</h2></div>
+      <section class="card"><div class="step-title"><span class="step-n">5</span><h2>Decide qué hacer con lo pendiente</h2></div>
         ${pend.length ? pend.map((t) => {
           const a = areaById(t.areaId) || {};
           const d = RD.dec[t.id];
@@ -656,7 +661,7 @@
           </div>`;
         }).join('') : '<div class="banner ok small">No tienes tareas pendientes de la semana. ¡Bien hecho!</div>'}
       </section>
-      <section class="card"><div class="step-title"><span class="step-n">4</span><h2>Propuesta para ${fin ? 'la próxima semana' : 'el resto de la semana'}</h2></div>
+      <section class="card"><div class="step-title"><span class="step-n">6</span><h2>Propuesta para ${fin ? 'la próxima semana' : 'el resto de la semana'}</h2></div>
         ${items.length ? `<p class="small muted">IMPULSO reparte lo pendiente según fechas límite, prioridad y tus horas libres. Puedes cambiar cualquier fecha.</p>
           <button class="btn" data-a="proponer">${RD.proposal ? 'Volver a proponer' : 'Proponer distribución'}</button>
           ${RD.proposal ? `<table class="table" style="margin-top:10px"><thead><tr><th>Tarea</th><th>Día propuesto</th></tr></thead><tbody>
@@ -666,7 +671,7 @@
           <div style="margin-top:10px">${days.map((d) => { const m = items.filter((it) => RD.proposal[it.key] === d).reduce((x, it) => x + (Number(it.est) || 30), 0) + tasksOn(d).filter((x) => !pend.some((p) => p.id === x.id)).reduce((x, t) => x + (Number(t.est) || 0), 0); return `<div class="small" style="display:flex;justify-content:space-between"><span>${cap(fmtLong(d))}</span><span class="${m > availMin(d) ? 'warn' : 'muted'}">${fmtDur(m)} / ${fmtDur(availMin(d))}</span></div>`; }).join('')}</div>` : ''}`
           : '<p class="small muted">No hay tareas para reprogramar.</p>'}
       </section>
-      <section class="card"><div class="step-title"><span class="step-n">5</span><h2>Confirmar</h2></div>
+      <section class="card"><div class="step-title"><span class="step-n">7</span><h2>Confirmar</h2></div>
         <p class="small muted">Nada cambia en tu calendario hasta que confirmes.</p>
         <button class="btn dark block" data-a="confirmarRevision" ${items.length && !RD.proposal ? 'disabled' : ''}>Confirmar y guardar cambios</button></section>
     </div>`;
@@ -683,6 +688,57 @@
       }
     });
     return items;
+  }
+
+  /* ───────────────────────── Compromiso semanal (Cialdini, 2001; kit: sobre sellado) ───────────────────────── */
+  const compromisoDe = (ws) => (S.compromisos || []).find((c) => c.week === ws);
+  function compromisoEstado(c) {
+    const st = weekStats(c.week);
+    const pctAct = st.pct == null ? 0 : st.pct;
+    return { st, pctAct, ok: st.total > 0 && pctAct >= c.umbral };
+  }
+  function compromisoCard(ws, enHoy) {
+    const c = compromisoDe(ws);
+    if (!c) {
+      return enHoy ? `<section class="card compromiso"><div class="card-head"><h2>Mi compromiso de la semana</h2></div>
+        <p class="small">Comprométete con una meta y una consecuencia. Un compromiso explícito, mejor si alguien lo conoce, aumenta la probabilidad de cumplir.</p>
+        <button class="btn dark" data-a="nuevoCompromiso">Hacer mi compromiso</button></section>` : '';
+    }
+    const { st, pctAct, ok } = compromisoEstado(c);
+    const faltan = Math.max(0, Math.ceil((c.umbral / 100) * st.total) - st.done);
+    return `<section class="card compromiso"><div class="card-head"><h2>Mi compromiso de la semana</h2>${enHoy ? `<button class="link" data-a="editCompromiso">Editar</button>` : ''}</div>
+      <p><b>Cumplir al menos el ${c.umbral} % de mis tareas</b> (${fmtShort(c.week)} al ${fmtShort(addDays(c.week, 6))}).</p>
+      <div class="bar ${ok ? 'verde' : ''}" style="position:relative"><span style="width:${Math.min(100, pctAct)}%"></span></div>
+      <div class="small" style="display:flex;justify-content:space-between;margin-top:4px"><span>Vas ${pctAct} % (${st.done} de ${st.total})</span><span>Meta ${c.umbral} %</span></div>
+      <p class="small" style="margin-top:8px">Si no cumplo: <b>${esc(c.consecuencia)}</b>${c.testigo ? ` · Testigo: <b>${esc(c.testigo)}</b>` : ''}</p>
+      <p class="small muted">${ok ? '✓ Por ahora vas cumpliendo tu compromiso.' : faltan ? `Te ${faltan === 1 ? 'falta 1 tarea' : `faltan ${faltan} tareas`} para cumplirlo.` : 'Programa tus tareas de la semana para medir el compromiso.'} Registrado el ${fmtShort(new Date(c.createdAt).toISOString().slice(0, 10))}${c.sobre ? ' · sobre del kit sellado' : ''}.</p>
+      ${enHoy ? `<div class="btn-row"><button class="btn small ghost" data-a="compartirCompromiso">Contárselo a mi testigo</button></div>` : ''}
+    </section>`;
+  }
+  function compromisoForm(c) {
+    return `<form class="form" data-f="compromiso">
+      <p class="small muted">Compromiso para la semana del ${fmtShort(weekStart(today()))} al ${fmtShort(addDays(weekStart(today()), 6))}. La app lo recordará en tus avisos diarios y lo evaluará el domingo.</p>
+      <label class="f">Me comprometo a completar al menos<select name="umbral">${[50, 60, 70, 80, 90, 100].map((u) => `<option value="${u}" ${(c ? c.umbral : 80) === u ? 'selected' : ''}>el ${u} % de mis tareas</option>`).join('')}</select></label>
+      <label class="f">Si no lo cumplo, mi consecuencia será<input type="text" name="consecuencia" required maxlength="120" value="${esc(c ? c.consecuencia : '')}" placeholder="Ej.: no veré series el sábado"></label>
+      <p class="small muted" style="margin-top:-6px">Elige algo leve y que puedas cumplir, como renunciar a un gusto o donar 10 Bs. Nunca algo que te haga daño.</p>
+      <label class="f">Testigo <span class="hint">(opcional: alguien que conocerá tu compromiso)</span><input type="text" name="testigo" maxlength="40" value="${esc(c ? c.testigo || '' : '')}" placeholder="Ej.: mi hermana Ana"></label>
+      <label style="display:flex;gap:10px;align-items:center" class="small"><input type="checkbox" name="sobre" ${c && c.sobre ? 'checked' : ''} style="width:20px;height:20px"> Escribí esta consecuencia en el sobre del kit y lo sellé</label>
+      <div class="btn-row"><button class="btn dark">${c ? 'Guardar cambios' : 'Registrar compromiso'}</button>${c ? '<button type="button" class="btn danger" data-a="borrarCompromiso">Quitar compromiso</button>' : ''}</div>
+    </form>`;
+  }
+
+  /* Uso de pantalla frente a tiempo en tareas (registro manual) */
+  function pantallaVsTareas(ws) {
+    const entries = S.usage.filter((u) => u.week === ws);
+    const total = entries.reduce((x, u) => x + u.minutes, 0);
+    const redes = entries.filter((u) => u.category === 'Redes sociales' || u.category === 'Entretenimiento').reduce((x, u) => x + u.minutes, 0);
+    const tareas = weekStats(ws).doneMin;
+    if (!entries.length) return `<p class="small">Aún no registraste tu tiempo de pantalla de esta semana.</p><a class="btn small dark" href="#uso">Registrar ahora</a><p class="small muted" style="margin-top:8px">Cópialo de Bienestar digital (Android) o Tiempo en pantalla (iPhone).</p>`;
+    const max = Math.max(total, tareas, 1);
+    return `<div class="area-row"><div class="name"><span class="dot" style="background:#C2416B"></span>Tiempo de pantalla registrado</div><div class="small"><b>${fmtH(total)}</b></div><div class="bar"><span style="width:${(total / max) * 100}%;background:#C2416B"></span></div></div>
+      <div class="area-row"><div class="name"><span class="dot" style="background:#C2416B;opacity:.6"></span>· de eso, redes y entretenimiento</div><div class="small"><b>${fmtH(redes)}</b></div><div class="bar"><span style="width:${(redes / max) * 100}%;background:#E58FAA"></span></div></div>
+      <div class="area-row"><div class="name"><span class="dot" style="background:var(--verde)"></span>Horas en tareas completadas</div><div class="small"><b>${fmtH(tareas)}</b></div><div class="bar verde"><span style="width:${(tareas / max) * 100}%"></span></div></div>
+      <p class="small muted" style="margin-top:6px">${tareas ? `Por cada hora en tareas hubo ${(Math.round((redes / tareas) * 10) / 10).toString().replace('.', ',')} h de redes y entretenimiento.` : 'Esta semana aún no hay tiempo registrado en tareas completadas.'} Datos copiados por ti del celular; no es una medición automática.</p>`;
   }
 
   /* ───────────────────────── Plan B: organizar la semana (IA o reglas) ───────────────────────── */
@@ -857,7 +913,7 @@
 
   /* Plan A · Dividir una tarea con IA */
   let DIV = null;
-  const MIN_PASO = [5, 10, 15, 20, 25, 30, 45, 60, 90];
+  const MIN_PASO = [5, 10, 15, 20, 25];
   const nearest = (m) => MIN_PASO.reduce((a, b) => (Math.abs(b - m) < Math.abs(a - m) ? b : a));
   async function dividirFlow(t) {
     DIV = null;
@@ -977,7 +1033,8 @@
       <details class="help"><summary>¿De dónde saco estos datos?</summary>
         <p style="margin-top:8px">Una app instalada desde el navegador no puede leer el uso de otras aplicaciones. Copia los datos de tu celular:</p>
         <p><b>Android:</b> Ajustes → Bienestar digital y controles parentales → toca el gráfico para ver cada app.</p>
-        <p><b>iPhone:</b> Ajustes → Tiempo en pantalla → Ver toda la actividad → Semana.</p></details>
+        <p><b>iPhone:</b> Ajustes → Tiempo en pantalla → Ver toda la actividad → Semana.</p>
+        <p>La revisión del domingo muestra esta comparación junto con tu cumplimiento.</p></details>
       <section class="card"><h3>Resumen</h3>
         ${entries.length ? `<p class="small">Registraste <b>${fmtH(total)}</b> en ${entries.length} ${entries.length === 1 ? 'aplicación' : 'aplicaciones'} y <b>${fmtH(st.doneMin)}</b> en tareas completadas.</p>
           ${USO_CATS.filter((c) => byCat[c]).map((c) => `<div class="area-row"><div class="name"><span class="dot" style="background:${USO_COLORS[c]}"></span>${c}</div><div class="small"><b>${fmtH(byCat[c])}</b> <span class="muted">(${pct(byCat[c], total)} %)</span></div><div class="bar"><span style="width:${pct(byCat[c], total)}%;background:${USO_COLORS[c]}"></span></div></div>`).join('')}
@@ -1228,7 +1285,9 @@
     if (S.settings.notif && S.settings.lastDaily !== t) {
       const n = tasksOn(t).filter(isOpen).length;
       S.settings.lastDaily = t; save();
-      if (n) notify('IMPULSO · Tu día', `Hoy tienes ${n} ${n === 1 ? 'tarea programada' : 'tareas programadas'}.`, '#hoy');
+      const cmp = compromisoDe(weekStart(t));
+      const extra = cmp ? ` Tu compromiso: ${cmp.umbral} % de tus tareas (vas ${compromisoEstado(cmp).pctAct} %).` : '';
+      if (n || cmp) notify('IMPULSO · Tu día', `Hoy tienes ${n} ${n === 1 ? 'tarea programada' : 'tareas programadas'}.${extra}`, '#hoy');
     }
     const now = nowHM();
     tasksOn(t).forEach((x) => {
@@ -1483,6 +1542,8 @@
           t.status = 'cancelada'; t.progressNote = `Dividida en ${subs.length} pasos`; n++;
         }
       });
+      const comp = compromisoDe(ws);
+      if (comp && today() >= addDays(ws, 6)) comp.resultado = compromisoEstado(comp).ok ? 'cumplido' : 'no cumplido';
       S.reviews.push({ week: ws, at: Date.now() });
       RD = null; save();
       location.hash = '#progreso';
@@ -1530,6 +1591,16 @@
       else { a.estado = 'descartada'; save(); render(); toast('No se pudo aplicar: la tarea ya no está pendiente.'); }
     },
     chatDescartar(el) { S.chat[el.dataset.m].acciones[el.dataset.i].estado = 'descartada'; save(); render(); },
+    nuevoCompromiso() { openModal('Mi compromiso de la semana', compromisoForm(null)); },
+    editCompromiso() { openModal('Mi compromiso de la semana', compromisoForm(compromisoDe(weekStart(today())))); },
+    borrarCompromiso() { const ws = weekStart(today()); S.compromisos = (S.compromisos || []).filter((c) => c.week !== ws); save(); closeModal(); render(); },
+    compartirCompromiso() {
+      const c = compromisoDe(weekStart(today()));
+      if (!c) return;
+      const texto = `Esta semana me comprometo a cumplir al menos el ${c.umbral} % de mis tareas. Si no lo logro: ${c.consecuencia}. ¿Me ayudas a cumplirlo? (IMPULSO)`;
+      const url = 'https://wa.me/?text=' + encodeURIComponent(texto);
+      const a = document.createElement('a'); a.href = url; a.target = '_blank'; a.rel = 'noopener'; document.body.appendChild(a); a.click(); a.remove();
+    },
     usoWeek(el) { usoWeek = el.dataset.w; render(); },
     usoDel(el) { S.usage = S.usage.filter((u) => u.id !== el.dataset.id); save(); render(); },
     async probarIA() {
@@ -1572,6 +1643,16 @@
       S.plan.start = f.start.value; S.plan.months = Number(f.months.value);
       S.settings.hours = DIAS.map((_, i) => Math.max(0, Number(f['h' + i].value) || 0));
       save(); toast('Plan guardado.', 'ok'); render();
+    },
+    compromiso(f) {
+      const ws = weekStart(today());
+      const prev = compromisoDe(ws);
+      const data = { umbral: Number(f.umbral.value), consecuencia: f.consecuencia.value.trim(), testigo: f.testigo.value.trim(), sobre: f.sobre.checked };
+      if (!data.consecuencia) return;
+      if (prev) Object.assign(prev, data);
+      else (S.compromisos = S.compromisos || []).push(Object.assign({ id: uid(), week: ws, createdAt: Date.now(), resultado: null }, data));
+      save(); closeModal(); render();
+      toast(prev ? 'Compromiso actualizado.' : 'Compromiso registrado. Lo recordaremos cada día.', 'ok');
     },
     chat(f) {
       const q = f.q.value.trim();
