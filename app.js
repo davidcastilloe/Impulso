@@ -1,5 +1,5 @@
 /*
- * IMPULSO · Plan C (versión sin inteligencia artificial)
+ * IMPULSO · versión 2.0
  * Organización personal y entrenamiento de la autodisciplina.
  * © 2026 IMPULSO. Todos los derechos reservados. · Versión 2.0 · La Paz, Bolivia
  *
@@ -1119,8 +1119,8 @@
           <li><b>Botón “Empezar”:</b> nombrar la emoción y comprometerse con 5 minutos ayuda cuando la tarea incomoda (Sirois y Pychyl, 2013).</li>
           <li><b>Calendario y repetición:</b> hacer las tareas en horarios estables favorece el hábito (Wood y Neal, 2007).</li>
           <li><b>Indicadores y revisión dominical:</b> ver el progreso real y reorganizar evita abandonar el plan (Tracy, 2011).</li>
-          <li><b>Asistente y Dividir con IA (Plan A):</b> conversa para organizarte y divide tareas grandes en pasos pequeños; cada cambio necesita tu confirmación (Gollwitzer, 1999).</li>
-          <li><b>Organizar con IA (Plan B):</b> la IA propone en qué día y hora hacer cada tarea; nada cambia sin tu confirmación.</li>
+          <li><b>Asistente y Dividir con IA:</b> conversa para organizarte y divide tareas grandes en pasos pequeños; cada cambio necesita tu confirmación (Gollwitzer, 1999).</li>
+          <li><b>Organizar con IA:</b> la IA propone en qué día y hora hacer cada tarea; nada cambia sin tu confirmación.</li>
           <li><b>Uso de aplicaciones:</b> hace visible la recompensa inmediata que compite con las metas (Steel, 2007).</li>
         </ul></section>
       <p class="small muted" style="text-align:center">Versión ${APP_VERSION}. Los indicadores no constituyen una evaluación psicológica.</p>
@@ -1305,7 +1305,7 @@
 
   function icsFor(tasks) {
     const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '');
-    const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//IMPULSO//Plan C//ES', 'CALSCALE:GREGORIAN'];
+    const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//IMPULSO//2.0//ES', 'CALSCALE:GREGORIAN'];
     const icsEsc = (s) => String(s || '').replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\n/g, '\\n');
     tasks.forEach((t) => {
       if (!t.date) return;
