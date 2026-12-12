@@ -16,7 +16,7 @@
  * No guarda ningún dato: recibe, consulta a la IA y responde.
  */
 
-const VERSION = '2.2';
+const VERSION = '2.3';
 const FECHA = /^\d{4}-\d{2}-\d{2}$/;
 const HORA = /^\d{2}:\d{2}$/;
 const txt = (v, n) => String(v == null ? '' : v).slice(0, n);
@@ -61,26 +61,39 @@ export default {
 /* ───────────── Llamada a Gemini ───────────── */
 async function gemini(env, model, sistema, usuario, esquema, temperatura) {
   // Acepta claves antiguas (AIza...) y nuevas (AQ.Ab...): encabezado y, si se rechaza, parámetro.
-  const base = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
   const peticion = JSON.stringify({
     systemInstruction: { parts: [{ text: sistema }] },
     contents: usuario,
     generationConfig: { temperature: temperatura, responseMimeType: 'application/json', responseSchema: esquema }
   });
-  let r;
-  try {
-    r = await fetch(base, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': env.GEMINI_API_KEY }, body: peticion });
-    if (r.status === 401 || r.status === 403) {
-      r = await fetch(`${base}?key=${encodeURIComponent(env.GEMINI_API_KEY)}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: peticion });
+  // Si Google está saturado (500/503/504) se reintenta y luego se prueba un modelo de respaldo.
+  const modelos = [model, ...String(env.GEMINI_FALLBACK || 'gemini-flash-lite-latest,gemini-2.5-flash').split(',').map((m) => m.trim()).filter((m) => m && m !== model)];
+  const espera = (ms) => new Promise((ok) => setTimeout(ok, ms));
+  let r = null, ultimo = 0;
+  for (const m of modelos) {
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(m)}:generateContent`;
+    for (let intento = 0; intento < 2; intento++) {
+      try {
+        r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': env.GEMINI_API_KEY }, body: peticion });
+        if (r.status === 401 || r.status === 403) {
+          r = await fetch(`${url}?key=${encodeURIComponent(env.GEMINI_API_KEY)}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: peticion });
+        }
+      } catch (e) { r = null; }
+      ultimo = r ? r.status : 0;
+      if (r && r.ok) break;
+      if (r && ![500, 502, 503, 504].includes(r.status)) break;
+      await espera(700 * (intento + 1));
     }
-  } catch (e) {
-    throw Object.assign(new Error('No se pudo conectar con la IA'), { status: 502 });
+    if (r && r.ok) break;
+    if (r && [401, 403, 429].includes(r.status)) break;
   }
+  if (!r) throw Object.assign(new Error('No se pudo conectar con la IA'), { status: 502 });
   if (!r.ok) {
-    const s = r.status;
+    const s = ultimo;
     const msg = s === 429 ? 'La IA alcanzó su límite de uso; intenta en unos minutos'
       : (s === 401 || s === 403) ? 'La clave de la IA no fue aceptada (revisa GEMINI_API_KEY)'
       : s === 404 ? 'El modelo de IA no existe; revisa GEMINI_MODEL'
+      : [500, 502, 503, 504].includes(s) ? 'La IA está saturada en este momento; intenta de nuevo en un minuto'
       : `La IA respondió con error ${s}`;
     throw Object.assign(new Error(msg), { status: 502 });
   }

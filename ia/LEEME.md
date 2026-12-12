@@ -42,3 +42,7 @@ La clave y `ALLOWED_ORIGINS` no se tocan: se conservan al actualizar el código.
 | `POST /plan` | B | Propone día y hora para las tareas pendientes |
 | `POST /dividir` | A | Divide una tarea grande en 3 a 7 pasos |
 | `POST /chat` | A | Asistente conversacional; puede proponer crear o mover tareas, que el usuario aprueba |
+
+## Si aparece «error 503» o «la IA está saturada»
+
+Es un error temporal de Google cuando el modelo tiene demasiada demanda. Desde la versión 2.3 el servicio reintenta solo y, si sigue saturado, usa un modelo de respaldo (`gemini-flash-lite-latest` y luego `gemini-2.5-flash`). Para cambiar los modelos de respaldo, agrega la variable de texto `GEMINI_FALLBACK` con los nombres separados por comas.
