@@ -3,7 +3,7 @@
 **Organiza lo que importa. Cumple lo que te propones.**
 
 Aplicación web instalable (PWA) para fortalecer la autodisciplina y reducir la procrastinación.
-Versión 2.0 · La Paz, Bolivia.
+Versión 2.0.1 · La Paz, Bolivia.
 
 © 2026 IMPULSO. Todos los derechos reservados.
 

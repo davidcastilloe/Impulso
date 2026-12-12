@@ -1,7 +1,7 @@
 /*
- * IMPULSO · versión 2.0
+ * IMPULSO · versión 2.0.1
  * Organización personal y entrenamiento de la autodisciplina.
- * © 2026 IMPULSO. Todos los derechos reservados. · Versión 2.0 · La Paz, Bolivia
+ * © 2026 IMPULSO. Todos los derechos reservados. · Versión 2.0.1 · La Paz, Bolivia
  *
  * Todo se guarda en el propio dispositivo (localStorage). No hay servidor.
  */
@@ -9,7 +9,7 @@
 (function () {
 
   /* ───────────────────────── Constantes ───────────────────────── */
-  const APP_VERSION = '2.0';
+  const APP_VERSION = '2.0.1';
   // Dirección del servicio de IA (Cloudflare Worker). Se puede cambiar en Ajustes.
   const AI_ENDPOINT_DEFAULT = 'https://impulso-ia.castillodavid.workers.dev';
   const KEY = 'impulso.v1';
@@ -351,7 +351,7 @@
         <button class="btn dark block" type="submit">Continuar</button>
       </form>
       ${isStandalone() ? '' : '<button class="btn light block" data-a="instalar">Instalar IMPULSO en este dispositivo</button>'}
-      <p class="small" style="color:#E6DAF5;text-align:center">Versión 2.0 · © 2026 IMPULSO. Todos los derechos reservados.</p>
+      <p class="small" style="color:#E6DAF5;text-align:center">Versión 2.0.1 · © 2026 IMPULSO. Todos los derechos reservados.</p>
     </section>`;
   }
 
@@ -1061,7 +1061,7 @@
       ['#revision', I.rev, 'Revisión semanal', 'Reorganiza lo pendiente cada domingo'],
       ['#uso', I.uso, 'Uso de aplicaciones', 'Tiempo en redes frente a tiempo en tareas'],
       ['#ajustes', I.ajustes, 'Ajustes', 'Perfil, horas libres, recordatorios y datos'],
-      ['#acerca', I.info, 'Acerca de IMPULSO', 'Versión 2.0 · Derechos reservados']
+      ['#acerca', I.info, 'Acerca de IMPULSO', 'Versión 2.0.1 · Derechos reservados']
     ];
     return `${header('Más', '')}<div class="content">${isStandalone() ? '' : '<button class="btn dark block" data-a="instalar">Instalar IMPULSO en este dispositivo</button>'}<div class="card"><ul class="menu">${items.map(([h, ic, t, d]) => `<li><a href="${h}"><span class="ic">${ic}</span><span><b>${t}</b><span class="small muted">${d}</span></span></a></li>`).join('')}</ul></div></div>`;
   }
@@ -1109,7 +1109,7 @@
         <img src="icons/icon-192.png" alt="Ícono de IMPULSO" width="72" height="72">
         <h2>IMPULSO</h2>
         <p class="lema-app">Organiza lo que importa. Cumple lo que te propones.</p>
-        <p class="small">Sistema de organización personal y entrenamiento de la autodisciplina. Versión 2.0 · La Paz, Bolivia.</p>
+        <p class="small">Sistema de organización personal y entrenamiento de la autodisciplina. Versión 2.0.1 · La Paz, Bolivia.</p>
         <p class="small muted">Basado en investigación psicológica sobre autodisciplina y procrastinación (Tracy, 2011; Steel, 2007; Sirois y Pychyl, 2013; Gollwitzer, 1999; Wood y Neal, 2007; Cialdini, 2001).</p>
         <p class="small muted">© 2026 IMPULSO. Todos los derechos reservados.</p>
       </section>
@@ -1305,7 +1305,7 @@
 
   function icsFor(tasks) {
     const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '');
-    const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//IMPULSO//2.0//ES', 'CALSCALE:GREGORIAN'];
+    const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//IMPULSO//2.0.1//ES', 'CALSCALE:GREGORIAN'];
     const icsEsc = (s) => String(s || '').replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\n/g, '\\n');
     tasks.forEach((t) => {
       if (!t.date) return;
