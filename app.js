@@ -14,7 +14,7 @@
   const AI_ENDPOINT_DEFAULT = 'https://impulso-ia.castillodavid.workers.dev';
   const KEY = 'impulso.v1';
   const MAX_AREAS = 8;
-  const AREA_COLORS = ['#223B82', '#0085C0', '#00A08C', '#5FAEC9', '#7A5AC8', '#D9822B', '#C2416B', '#6B7A99'];
+  const AREA_COLORS = ['#7A4BC2', '#FF9338', '#E8B500', '#5E9753', '#4A90D9', '#E0457F', '#B48CDB', '#7A7290'];
   const SUGERENCIAS = [
     'Universidad o estudios', 'Trabajo o actividad profesional', 'Casa y tareas domésticas',
     'Familia y cuidado de otras personas', 'Proyectos propios o emprendimientos', 'Metas personales',
@@ -44,7 +44,7 @@
     'Escribe el título y tres ideas sueltas, sin corregir.'
   ];
   const USO_CATS = ['Redes sociales', 'Comunicación', 'Estudio y productividad', 'Entretenimiento', 'Otra'];
-  const USO_COLORS = { 'Redes sociales': '#C2416B', 'Comunicación': '#0085C0', 'Estudio y productividad': '#00A08C', 'Entretenimiento': '#D9822B', 'Otra': '#6B7A99' };
+  const USO_COLORS = { 'Redes sociales': '#E0457F', 'Comunicación': '#4A90D9', 'Estudio y productividad': '#5E9753', 'Entretenimiento': '#FF9338', 'Otra': '#7A7290' };
   const APPS_SUG = { TikTok: 'Redes sociales', Facebook: 'Redes sociales', Instagram: 'Redes sociales', WhatsApp: 'Comunicación', YouTube: 'Entretenimiento', Navegador: 'Otra', Word: 'Estudio y productividad', Moodle: 'Estudio y productividad', 'X (Twitter)': 'Redes sociales', Netflix: 'Entretenimiento' };
 
   /* ───────────────────────── Íconos ───────────────────────── */
@@ -287,7 +287,7 @@
     const r = 34, c = 2 * Math.PI * r, v = p == null ? 0 : p;
     return `<div class="ring" aria-label="Avance semanal ${p == null ? 'sin tareas' : p + ' por ciento'}"><svg width="84" height="84" viewBox="0 0 84 84">
       <circle cx="42" cy="42" r="${r}" stroke="rgba(255,255,255,.2)" stroke-width="9" fill="none"/>
-      <circle cx="42" cy="42" r="${r}" stroke="#27BCEE" stroke-width="9" fill="none" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${c * (1 - v / 100)}"/>
+      <circle cx="42" cy="42" r="${r}" stroke="#FF9338" stroke-width="9" fill="none" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${c * (1 - v / 100)}"/>
       </svg><div class="lbl">${p == null ? '–' : p + '%'}</div></div>`;
   }
 
@@ -341,7 +341,7 @@
     return `<section class="welcome">
       <img class="logo" src="icons/icon-512.png" alt="Logotipo de IMPULSO">
       <div><h1>IMPULSO</h1><p class="lema">Organiza lo que importa. Cumple lo que te propones.</p></div>
-      <p style="color:#D6E2F5">Convierte tus intenciones en acciones: organiza tus responsabilidades, distribúyelas en la semana, registra lo que cumples y reorganiza cada domingo.</p>
+      <p style="color:#E6DAF5">Convierte tus intenciones en acciones: organiza tus responsabilidades, distribúyelas en la semana, registra lo que cumples y reorganiza cada domingo.</p>
       <div class="steps-dots" aria-hidden="true"><span class="on"></span><span></span><span></span></div>
       <form class="card form" data-f="perfil">
         <h2>Crea tu perfil</h2>
@@ -351,7 +351,7 @@
         <button class="btn dark block" type="submit">Continuar</button>
       </form>
       ${isStandalone() ? '' : '<button class="btn light block" data-a="instalar">Instalar IMPULSO en este dispositivo</button>'}
-      <p class="small" style="color:#D6E2F5;text-align:center">Proyecto académico · Carrera de Psicología · UPDS</p>
+      <p class="small" style="color:#E6DAF5;text-align:center">Proyecto académico · Carrera de Psicología · UPDS</p>
     </section>`;
   }
 
@@ -735,8 +735,8 @@
     const tareas = weekStats(ws).doneMin;
     if (!entries.length) return `<p class="small">Aún no registraste tu tiempo de pantalla de esta semana.</p><a class="btn small dark" href="#uso">Registrar ahora</a><p class="small muted" style="margin-top:8px">Cópialo de Bienestar digital (Android) o Tiempo en pantalla (iPhone).</p>`;
     const max = Math.max(total, tareas, 1);
-    return `<div class="area-row"><div class="name"><span class="dot" style="background:#C2416B"></span>Tiempo de pantalla registrado</div><div class="small"><b>${fmtH(total)}</b></div><div class="bar"><span style="width:${(total / max) * 100}%;background:#C2416B"></span></div></div>
-      <div class="area-row"><div class="name"><span class="dot" style="background:#C2416B;opacity:.6"></span>· de eso, redes y entretenimiento</div><div class="small"><b>${fmtH(redes)}</b></div><div class="bar"><span style="width:${(redes / max) * 100}%;background:#E58FAA"></span></div></div>
+    return `<div class="area-row"><div class="name"><span class="dot" style="background:#E0457F"></span>Tiempo de pantalla registrado</div><div class="small"><b>${fmtH(total)}</b></div><div class="bar"><span style="width:${(total / max) * 100}%;background:#E0457F"></span></div></div>
+      <div class="area-row"><div class="name"><span class="dot" style="background:#E0457F;opacity:.6"></span>· de eso, redes y entretenimiento</div><div class="small"><b>${fmtH(redes)}</b></div><div class="bar"><span style="width:${(redes / max) * 100}%;background:#F59BC0"></span></div></div>
       <div class="area-row"><div class="name"><span class="dot" style="background:var(--verde)"></span>Horas en tareas completadas</div><div class="small"><b>${fmtH(tareas)}</b></div><div class="bar verde"><span style="width:${(tareas / max) * 100}%"></span></div></div>
       <p class="small muted" style="margin-top:6px">${tareas ? `Por cada hora en tareas hubo ${(Math.round((redes / tareas) * 10) / 10).toString().replace('.', ',')} h de redes y entretenimiento.` : 'Esta semana aún no hay tiempo registrado en tareas completadas.'} Datos copiados por ti del celular; no es una medición automática.</p>`;
   }
@@ -1336,7 +1336,7 @@
     S.plan = { start: monthOf(addDays(ws, -35)), months: 3 };
     S.settings.hours = [4, 4, 4, 4, 4, 3, 2];
     const mk = (name, color) => { const a = { id: uid(), name, color, archived: false }; S.areas.push(a); return a; };
-    const U = mk('Universidad', '#223B82'), T = mk('Trabajo', '#0085C0'), C = mk('Casa', '#00A08C'), F = mk('Familia', '#D9822B'), H = mk('Salud y actividad física', '#7A5AC8');
+    const U = mk('Universidad', '#7A4BC2'), T = mk('Trabajo', '#FF9338'), C = mk('Casa', '#E8B500'), F = mk('Familia', '#5E9753'), H = mk('Salud y actividad física', '#E0457F');
     const goal = (a, title, due) => { const g = { id: uid(), areaId: a.id, title, due: due || null, done: false, notes: '' }; S.goals.push(g); return g; };
     const gExpo = goal(U, 'Preparar la exposición de Psicología Social', addDays(ws, 4));
     const gEst = goal(U, 'Aprobar el parcial de Estadística', addDays(ws, 10));

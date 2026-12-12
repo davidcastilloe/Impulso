@@ -6,17 +6,17 @@
 <title>IMPULSO · Organiza lo que importa</title>
 <meta name="claude:search" content="Página de presentación de IMPULSO, una app para fortalecer la autodisciplina y reducir la procrastinación. Explica el problema, sus causas en un diagrama de Ishikawa interactivo, la base psicológica y cómo funciona la app, con un test rápido de autoevaluación y un código QR para instalarla. Diseño azul institucional de la UPDS, similar a la página de lanzamiento de un producto.">
 <meta name="description" content="IMPULSO convierte intenciones en acciones: organiza responsabilidades, distribuye la semana y mide el progreso. Proyecto de la Carrera de Psicología, UPDS.">
-<meta name="theme-color" content="#223B82">
+<meta name="theme-color" content="#37245B">
 <link rel="icon" href="assets/icon-192.png">
 <style>
 /* VOICE: una marca joven y seria; habla a estudiantes sin culparlos.
    IDEA: la página se comporta como el plan semanal de IMPULSO: del problema a la acción.
    PICTURE: el celular con la app real en la portada y el diagrama de espina de pescado interactivo.
-   COLOUR and TYPE: azules UPDS (#223B82, #0085C0, #27BCEE), verde de logro (#00A08C); Montserrat + Arial.
-   LAYOUT: bandas a todo el ancho, alternando azul profundo y blanco; una columna en celular. */
+   COLOUR and TYPE: paleta del kit IMPULSO (morado #37245B / #7A4BC2, naranja #FF9338, amarillo, verde, azul, rosa); Montserrat + Arial.
+   LAYOUT: bandas a todo el ancho, alternando morado profundo y blanco; una columna en celular. */
 @font-face{font-family:'Montserrat';font-weight:600;font-display:swap;src:url('assets/montserrat-latin-600-normal.woff2') format('woff2')}
 @font-face{font-family:'Montserrat';font-weight:700;font-display:swap;src:url('assets/montserrat-latin-700-normal.woff2') format('woff2')}
-:root{color-scheme:light dark;--navy:#223B82;--azul:#0085C0;--celeste:#27BCEE;--verde:#00A08C;--salud:#5FAEC9;--bg:light-dark(#ffffff,#0f1730);--soft:light-dark(#F3F6FB,#16204a);--ink:light-dark(#1B2440,#E8EEFA);--ink2:light-dark(#55607A,#AEBBD8);--line:light-dark(#E1E5EE,#2a3766);--card:light-dark(#ffffff,#1a2552)}
+:root{color-scheme:light dark;--navy:#37245B;--azul:#7A4BC2;--celeste:#FF9338;--verde:#3F7F3A;--salud:#4A90D9;--bg:light-dark(#ffffff,#160D26);--soft:light-dark(#F6F2FC,#21153A);--ink:light-dark(#241A33,#EFE7FB);--ink2:light-dark(#5E5670,#CDBEE6);--line:light-dark(#E6DEF2,#43306B);--card:light-dark(#ffffff,#2A1B47)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{scroll-behavior:smooth;scroll-padding-top:72px}
@@ -31,7 +31,7 @@ a{color:var(--azul)}
 .lead{font-size:19px;color:var(--ink2);max-width:680px}
 .kicker{font-family:Montserrat,Arial,sans-serif;font-weight:600;color:var(--azul);margin-bottom:8px;font-size:15px}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:12px 22px;border-radius:14px;border:0;font:600 16px Montserrat,Arial,sans-serif;text-decoration:none;cursor:pointer}
-.btn.primary{background:var(--celeste);color:#0b1a40}
+.btn.primary{background:var(--celeste);color:#1E1233}
 .btn.light{background:#fff;color:var(--navy)}
 .btn.outline{background:transparent;color:#fff;border:2px solid rgba(255,255,255,.55)}
 .btn.dark{background:var(--navy);color:#fff}
@@ -49,7 +49,7 @@ a{color:var(--azul)}
 .logo{display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none;font:700 17px Montserrat,Arial,sans-serif;letter-spacing:.06em}
 .logo img{width:30px;height:30px;border-radius:8px}
 .nav .links{display:flex;gap:4px;margin-left:auto;overflow-x:auto;scrollbar-width:none}
-.nav .links a{color:#D6E2F5;text-decoration:none;padding:8px 10px;border-radius:10px;font-size:15px;white-space:nowrap}
+.nav .links a{color:#E6DAF5;text-decoration:none;padding:8px 10px;border-radius:10px;font-size:15px;white-space:nowrap}
 .nav .links a:hover{background:rgba(255,255,255,.1);color:#fff}
 .nav .cta{flex:none}
 @media(max-width:860px){.nav .links{display:none}}
@@ -65,12 +65,12 @@ a{color:var(--azul)}
 .hero .wrap{display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:center}
 .hero h1{font-size:clamp(40px,6.4vw,72px);letter-spacing:-.02em}
 .hero h1 span{color:var(--celeste)}
-.hero .lead{color:#D6E2F5;margin:18px 0 26px}
+.hero .lead{color:#E6DAF5;margin:18px 0 26px}
 .hero .btns{display:flex;flex-wrap:wrap;gap:12px}
-.hero .note{margin-top:22px;color:#AFC3E6;font-size:14px}
-.phone{justify-self:center;position:relative;width:min(300px,78vw);aspect-ratio:585/1266;border-radius:38px;background:#0b1430;padding:10px;box-shadow:0 30px 60px rgba(0,0,0,.35),0 0 0 2px rgba(255,255,255,.12) inset}
+.hero .note{margin-top:22px;color:#D9C8F2;font-size:14px}
+.phone{justify-self:center;position:relative;width:min(300px,78vw);aspect-ratio:585/1266;border-radius:38px;background:#1E1233;padding:10px;box-shadow:0 30px 60px rgba(0,0,0,.35),0 0 0 2px rgba(255,255,255,.12) inset}
 .phone img{width:100%;height:100%;object-fit:cover;border-radius:30px;display:block}
-.glow{position:absolute;width:520px;height:520px;border-radius:50%;background:radial-gradient(circle,rgba(39,188,238,.35),transparent 65%);right:-120px;top:-80px;pointer-events:none}
+.glow{position:absolute;width:520px;height:520px;border-radius:50%;background:radial-gradient(circle,rgba(255,147,56,.35),transparent 65%);right:-120px;top:-80px;pointer-events:none}
 .chev{position:absolute;left:-40px;bottom:-60px;width:320px;opacity:.12;pointer-events:none}
 .float{position:absolute;background:#fff;color:var(--ink);border-radius:14px;padding:10px 14px;font:600 14px Montserrat,Arial,sans-serif;box-shadow:0 10px 24px rgba(0,0,0,.25);white-space:nowrap}
 .float b{color:var(--verde)}
@@ -104,7 +104,7 @@ a{color:var(--azul)}
 .stat .l{color:var(--ink2);font-size:15px;margin-top:8px}
 .gap{display:grid;grid-template-columns:1fr auto 1fr;gap:16px;align-items:center;margin-top:34px}
 .gap .box{border-radius:16px;padding:18px;text-align:center;font:600 18px Montserrat,Arial,sans-serif}
-.gap .a{background:#E6F3FA;color:var(--navy)}.gap .b{background:#E3F5F2;color:#00594E}
+.gap .a{background:#F1E9FB;color:var(--navy)}.gap .b{background:#E7F3E5;color:#2F5F2B}
 .gap .mid{text-align:center;color:var(--ink2);font-size:14px;max-width:220px}
 .gap .mid svg{display:block;margin:0 auto 4px}
 @media(max-width:720px){.stats{grid-template-columns:1fr}.gap{grid-template-columns:1fr}}
@@ -144,7 +144,7 @@ a{color:var(--azul)}
 .result{display:none}
 .result.on{display:block;animation:rise .4s ease}
 @keyframes rise{from{opacity:0;transform:translateY(10px)}}
-.meter{height:16px;border-radius:99px;background:linear-gradient(90deg,#00A08C,#27BCEE 50%,#D9822B);position:relative;margin:12px 0 4px}
+.meter{height:16px;border-radius:99px;background:linear-gradient(90deg,#3F7F3A,#FF9338 50%,#FF9338);position:relative;margin:12px 0 4px}
 .meter i{position:absolute;top:-6px;width:4px;height:28px;background:var(--ink);border-radius:2px;transform:translateX(-2px)}
 .bars .row{display:grid;grid-template-columns:150px 1fr 38px;gap:10px;align-items:center;margin:6px 0;font-size:15px}
 .bars .t{height:10px;background:var(--line);border-radius:99px;overflow:hidden}
@@ -174,23 +174,23 @@ a{color:var(--azul)}
 
 <style>
 .fish{background:var(--navy);color:#fff}
-.fish .lead{color:#D6E2F5}
+.fish .lead{color:#E6DAF5}
 .fishbox{display:grid;grid-template-columns:1.35fr .65fr;gap:24px;margin-top:26px;align-items:start}
 .fig{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);border-radius:20px;padding:10px}
 .fig svg{width:100%;height:auto;display:block}
 .bone{cursor:pointer}
 .bone rect{fill:rgba(255,255,255,.08);stroke:rgba(255,255,255,.35);transition:fill .2s}
-.bone.on rect,.bone:hover rect{fill:#27BCEE;stroke:#27BCEE}
-.bone.on text,.bone:hover text{fill:#0b1a40}
+.bone.on rect,.bone:hover rect{fill:#FF9338;stroke:#FF9338}
+.bone.on text,.bone:hover text{fill:#1E1233}
 .bone:focus-visible rect{stroke:#fff;stroke-width:3}
 .panel{background:#fff;color:var(--ink);border-radius:20px;padding:22px;min-height:100%}
 :root[data-theme=dark] .panel{background:var(--card)}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) .panel{background:var(--card)}}
 .panel ul{padding-left:18px;margin:8px 0 14px}
-.panel .resp{background:#E3F5F2;color:#00594E;border-radius:12px;padding:12px 14px;font-size:15px}
+.panel .resp{background:#E7F3E5;color:#2F5F2B;border-radius:12px;padding:12px 14px;font-size:15px}
 .chips{display:none;flex-wrap:wrap;gap:8px;margin-top:14px}
 .chips button{border:1.5px solid rgba(255,255,255,.4);background:transparent;color:#fff;border-radius:99px;padding:8px 14px;font:600 14px Montserrat,Arial,sans-serif;cursor:pointer;min-height:40px}
-.chips button[aria-pressed=true]{background:#27BCEE;border-color:#27BCEE;color:#0b1a40}
+.chips button[aria-pressed=true]{background:#FF9338;border-color:#FF9338;color:#1E1233}
 @media(max-width:860px){.fishbox{grid-template-columns:1fr}.chips{display:flex}}
 </style>
 <section class="band fish" id="causas"><div class="wrap">
@@ -211,7 +211,7 @@ a{color:var(--azul)}
 .sci .card p{font-size:16px;color:var(--ink2)}
 .sci .card .use{color:var(--ink);font-size:15px;border-top:1px solid var(--line);padding-top:10px;margin:0}
 .sci .tracy{grid-column:1/-1;background:var(--navy);color:#fff;border:0;display:grid;grid-template-columns:auto 1fr;gap:20px;align-items:center}
-.sci .tracy p{color:#D6E2F5}
+.sci .tracy p{color:#E6DAF5}
 .sci .tracy .q{font:700 clamp(22px,3vw,30px) Montserrat,Arial,sans-serif;color:#fff;line-height:1.2}
 @media(max-width:900px){.sci .grid{grid-template-columns:1fr 1fr}}
 @media(max-width:600px){.sci .grid{grid-template-columns:1fr}.sci .tracy{grid-template-columns:1fr}}
@@ -220,7 +220,7 @@ a{color:var(--azul)}
   <p class="kicker">Fundamentación psicológica</p>
   <h2>La ciencia detrás de IMPULSO</h2>
   <div class="grid" style="margin-top:22px">
-    <div class="card tracy"><svg width="64" height="64" viewBox="0 0 512 512" aria-hidden="true"><path d="M146 330 L256 220 L366 330" fill="none" stroke="#fff" stroke-width="48" stroke-linecap="round" stroke-linejoin="round"/><path d="M146 410 L256 300 L366 410" fill="none" stroke="#27BCEE" stroke-width="48" stroke-linecap="round" stroke-linejoin="round"/><circle cx="256" cy="128" r="40" fill="#27BCEE"/></svg>
+    <div class="card tracy"><svg width="64" height="64" viewBox="0 0 512 512" aria-hidden="true"><path d="M146 330 L256 220 L366 330" fill="none" stroke="#fff" stroke-width="48" stroke-linecap="round" stroke-linejoin="round"/><path d="M146 410 L256 300 L366 410" fill="none" stroke="#FF9338" stroke-width="48" stroke-linecap="round" stroke-linejoin="round"/><circle cx="256" cy="128" r="40" fill="#FF9338"/></svg>
       <div><p class="q">Sin excusas: la autodisciplina se entrena, no se trae de nacimiento.</p><p style="margin:0">Brian Tracy plantea metas escritas con plazo, hacer primero lo más importante (“la cena antes del postre”) y dejar la “Isla de Algún Día”. IMPULSO lleva esas ideas a acciones diarias.</p></div></div>
     <div class="card"><h3>Teoría de la motivación temporal</h3><p class="who">Steel (2007)</p><p>Lo inmediato pesa más que lo lejano: una recompensa de hoy le gana a una meta del próximo mes.</p><p class="use"><b>En IMPULSO:</b> metas divididas en tareas de hoy y registro del uso de redes frente al tiempo en tareas.</p></div>
     <div class="card"><h3>Regulación del ánimo</h3><p class="who">Sirois y Pychyl (2013)</p><p>Postergamos para sentirnos mejor ahora, a costa de nuestro “yo futuro”.</p><p class="use"><b>En IMPULSO:</b> el botón “Empezar” nombra la emoción y propone un arranque de solo 5 minutos.</p></div>
@@ -239,7 +239,7 @@ a{color:var(--azul)}
 .step p{color:var(--ink2);font-size:16px;margin:6px 0 0}
 .shots{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:40px;align-items:start}
 .shots figure{margin:0;text-align:center}
-.shots .phone{width:min(240px,70vw);box-shadow:0 18px 40px rgba(34,59,130,.25)}
+.shots .phone{width:min(240px,70vw);box-shadow:0 18px 40px rgba(55,36,91,.25)}
 .shots figcaption{margin-top:12px;font-weight:700;font-family:Montserrat,Arial,sans-serif}
 .shots figcaption span{display:block;font:400 15px Arial;color:var(--ink2)}
 @media(max-width:860px){.steps{grid-template-columns:1fr 1fr}.shots{grid-template-columns:1fr}}
@@ -267,7 +267,7 @@ a{color:var(--azul)}
 .plans .grid{grid-template-columns:repeat(3,1fr);margin-top:22px}
 .plan h3{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .badge{font:700 12px Montserrat,Arial,sans-serif;padding:4px 10px;border-radius:99px;white-space:nowrap}
-.ok{background:#E3F5F2;color:#00594E}.next{background:#FFF4E5;color:#7A3E00}
+.ok{background:#E7F3E5;color:#2F5F2B}.next{background:#FFF4E5;color:#7A3E00}
 .plan ul{padding-left:18px;margin:10px 0 0;color:var(--ink2);font-size:16px}
 .plan.cur{border:2px solid var(--azul)}
 @media(max-width:860px){.plans .grid{grid-template-columns:1fr}}
@@ -291,12 +291,12 @@ a{color:var(--azul)}
 .qr p{color:var(--navy);text-align:center;font:600 14px Montserrat,Arial,sans-serif;margin:10px 0 0}
 .os{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:22px 0}
 .os .card{background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.15);color:#fff}
-.os ol{margin:8px 0 0;padding-left:20px;color:#D6E2F5;font-size:16px}
+.os ol{margin:8px 0 0;padding-left:20px;color:#E6DAF5;font-size:16px}
 .url{font:600 15px Montserrat,Arial,sans-serif;color:var(--celeste);overflow-wrap:anywhere}
 .btns-inst{display:flex;flex-wrap:wrap;gap:12px}
-.apk{margin-top:18px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.15);border-radius:16px;padding:14px 18px;color:#D6E2F5;font-size:16px}
+.apk{margin-top:18px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.15);border-radius:16px;padding:14px 18px;color:#E6DAF5;font-size:16px}
 .apk summary{cursor:pointer;font:600 16px Montserrat,Arial,sans-serif;color:#fff}
-.apk summary span{font:400 14px Arial;color:#AFC3E6}
+.apk summary span{font:400 14px Arial;color:#D9C8F2}
 .apk ol{padding-left:20px;margin:12px 0 8px;display:grid;gap:8px}
 .apk p{margin:0;font-size:15px}
 @media(max-width:860px){.inst .wrap{grid-template-columns:1fr;justify-items:start}.os{grid-template-columns:1fr}}
@@ -306,7 +306,7 @@ a{color:var(--azul)}
   <div>
     <p class="kicker" style="color:var(--celeste)">Gratis · Android (también en APK), iPhone y computadora</p>
     <h2>Instala IMPULSO en un minuto</h2>
-    <p class="lead" style="color:#D6E2F5">No necesitas tienda de aplicaciones: se instala desde el navegador, queda con su propio ícono y funciona sin internet. Tus datos se guardan solo en tu dispositivo.</p>
+    <p class="lead" style="color:#E6DAF5">No necesitas tienda de aplicaciones: se instala desde el navegador, queda con su propio ícono y funciona sin internet. Tus datos se guardan solo en tu dispositivo.</p>
     <div class="os">
       <div class="card"><h3>Android</h3><ol><li>Abre el enlace en Chrome.</li><li>Toca el menú ⋮.</li><li>Elige “Instalar aplicación”.</li></ol></div>
       <div class="card"><h3>iPhone</h3><ol><li>Abre el enlace en Safari.</li><li>Toca Compartir.</li><li>Elige “Agregar a pantalla de inicio”.</li></ol></div>
@@ -423,7 +423,7 @@ a{color:var(--azul)}
       <p style="margin-top:12px">${nivel[1]}</p>
       <p style="font-weight:700;margin:14px 0 4px">Lo que más pesa en ti</p>
       <div class="bars">${orden.map(([c, v]) => `<div class="row ${c === top ? 'top' : ''}"><span>${CAUSAS[c].n}</span><div class="t"><span style="width:${(v - 2) / 8 * 100}%"></span></div><span>${v}/10</span></div>`).join('')}</div>
-      <p style="background:#E3F5F2;color:#00594E;border-radius:12px;padding:12px 14px;margin-top:14px">Para la causa <b>${CAUSAS[top].n.toLowerCase()}</b>, empieza por ${CAUSAS[top].app}</p>
+      <p style="background:#E7F3E5;color:#2F5F2B;border-radius:12px;padding:12px 14px;margin-top:14px">Para la causa <b>${CAUSAS[top].n.toLowerCase()}</b>, empieza por ${CAUSAS[top].app}</p>
       <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:8px"><a class="btn dark" href="https://davidcastilloe.github.io/Impulso/">Probar IMPULSO</a><button class="btn" type="button" id="otra" style="background:transparent;color:var(--azul);border:1.5px solid var(--line)">Repetir el test</button></div>
       <p style="font-size:13px;color:var(--ink2);margin-top:12px">Resultado orientativo, no clínico.</p>`;
     form.style.display = 'none'; res.classList.add('on');
@@ -442,13 +442,13 @@ a{color:var(--azul)}
   ];
   const svg = document.getElementById('fishsvg');
   const pos = [[150, 70], [330, 70], [510, 70], [150, 290], [330, 290], [510, 290]];
-  let s = `<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#27BCEE"/></marker></defs>
-    <line x1="40" y1="180" x2="600" y2="180" stroke="#27BCEE" stroke-width="5" marker-end="url(#ar)"/>
+  let s = `<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#FF9338"/></marker></defs>
+    <line x1="40" y1="180" x2="600" y2="180" stroke="#FF9338" stroke-width="5" marker-end="url(#ar)"/>
     <path d="M606 120 h120 a14 14 0 0 1 14 14 v92 a14 14 0 0 1 -14 14 h-120 z" fill="#fff"/>
-    <text x="673" y="160" text-anchor="middle" font-family="Montserrat,Arial" font-weight="700" font-size="15" fill="#223B82">Procrastinación</text>
-    <text x="673" y="180" text-anchor="middle" font-family="Montserrat,Arial" font-weight="700" font-size="15" fill="#223B82">y abandono</text>
-    <text x="673" y="200" text-anchor="middle" font-family="Montserrat,Arial" font-weight="700" font-size="15" fill="#223B82">de metas</text>
-    <text x="673" y="222" text-anchor="middle" font-family="Arial" font-size="12" fill="#55607A">universitarios 18–25</text>`;
+    <text x="673" y="160" text-anchor="middle" font-family="Montserrat,Arial" font-weight="700" font-size="15" fill="#37245B">Procrastinación</text>
+    <text x="673" y="180" text-anchor="middle" font-family="Montserrat,Arial" font-weight="700" font-size="15" fill="#37245B">y abandono</text>
+    <text x="673" y="200" text-anchor="middle" font-family="Montserrat,Arial" font-weight="700" font-size="15" fill="#37245B">de metas</text>
+    <text x="673" y="222" text-anchor="middle" font-family="Arial" font-size="12" fill="#5E5670">universitarios 18–25</text>`;
   ESP.forEach((e, i) => {
     const [x, y] = pos[i];
     const up = y < 180;
