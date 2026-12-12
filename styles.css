@@ -337,3 +337,8 @@ details.help summary { cursor: pointer; font-weight: 700; color: var(--azul-oscu
 .composer textarea { min-height: 48px; max-height: 140px; resize: none; }
 a.banner { color: var(--azul-oscuro); }
 .compromiso { border-top: 4px solid var(--azul); }
+
+.hecho { display: inline-flex; align-items: center; gap: 10px; border: 1.5px solid var(--borde); border-radius: 12px; padding: 8px 12px; font-family: var(--titulo); font-weight: 600; font-size: .85rem; text-align: left; }
+.hecho .fl { display: grid; grid-template-rows: repeat(3, 6px); width: 26px; border-radius: 3px; overflow: hidden; box-shadow: 0 0 0 1px rgba(0,0,0,.08); }
+.hecho .fl i:nth-child(1) { background: #D52B1E; } .hecho .fl i:nth-child(2) { background: #F9E300; } .hecho .fl i:nth-child(3) { background: #007934; }
+.hecho small { display: block; font-family: var(--texto); font-weight: 400; font-size: .75rem; color: var(--tinta-2); }
