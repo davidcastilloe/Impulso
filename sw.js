@@ -1,5 +1,5 @@
 /* IMPULSO · service worker: funcionamiento sin internet y apertura desde notificaciones */
-const CACHE = 'impulso-v2.2.0';
+const CACHE = 'impulso-v2.2.1';
 const SHELL = [
   './',
   'index.html',
@@ -9,7 +9,6 @@ const SHELL = [
   'icons/icon-192.png',
   'icons/icon-512.png',
   'icons/apple-touch-icon.png',
-  'img/upds-isologo.png',
   'fonts/montserrat-latin-600-normal.woff2',
   'fonts/montserrat-latin-700-normal.woff2'
 ];

@@ -1,7 +1,7 @@
 /*
  * IMPULSO · Plan C (versión sin inteligencia artificial)
  * Organización personal y entrenamiento de la autodisciplina.
- * Proyecto académico · Emprendedurismo · Carrera de Psicología · UPDS · La Paz, 2026
+ * © 2026 IMPULSO. Todos los derechos reservados. · Versión piloto · La Paz, Bolivia
  *
  * Todo se guarda en el propio dispositivo (localStorage). No hay servidor.
  */
@@ -351,7 +351,7 @@
         <button class="btn dark block" type="submit">Continuar</button>
       </form>
       ${isStandalone() ? '' : '<button class="btn light block" data-a="instalar">Instalar IMPULSO en este dispositivo</button>'}
-      <p class="small" style="color:#E6DAF5;text-align:center">Proyecto académico · Carrera de Psicología · UPDS</p>
+      <p class="small" style="color:#E6DAF5;text-align:center">Versión piloto · © 2026 IMPULSO. Todos los derechos reservados.</p>
     </section>`;
   }
 
@@ -1061,7 +1061,7 @@
       ['#revision', I.rev, 'Revisión semanal', 'Reorganiza lo pendiente cada domingo'],
       ['#uso', I.uso, 'Uso de aplicaciones', 'Tiempo en redes frente a tiempo en tareas'],
       ['#ajustes', I.ajustes, 'Ajustes', 'Perfil, horas libres, recordatorios y datos'],
-      ['#acerca', I.info, 'Acerca de IMPULSO', 'Proyecto académico · UPDS']
+      ['#acerca', I.info, 'Acerca de IMPULSO', 'Versión piloto · Derechos reservados']
     ];
     return `${header('Más', '')}<div class="content">${isStandalone() ? '' : '<button class="btn dark block" data-a="instalar">Instalar IMPULSO en este dispositivo</button>'}<div class="card"><ul class="menu">${items.map(([h, ic, t, d]) => `<li><a href="${h}"><span class="ic">${ic}</span><span><b>${t}</b><span class="small muted">${d}</span></span></a></li>`).join('')}</ul></div></div>`;
   }
@@ -1088,7 +1088,7 @@
         <p class="small muted">${!notifOk ? 'Este navegador no admite notificaciones; verás los avisos dentro de la app.' : perm === 'denied' ? 'Las notificaciones están bloqueadas en el navegador. Actívalas en los permisos del sitio.' : 'Los avisos funcionan mientras IMPULSO está abierta o en segundo plano. Para recibirlos siempre, usa “Agregar a mi calendario” en cada tarea.'}</p>
         <button class="btn">Guardar recordatorios</button></form>
       <form class="card form" data-f="ia"><h3>Asistente de IA</h3>
-        <p class="small muted">Dirección del servicio que conecta IMPULSO con la IA (la entrega el equipo del proyecto).</p>
+        <p class="small muted">Dirección del servicio que conecta IMPULSO con la IA (la entrega el equipo de IMPULSO).</p>
         <label class="f">Dirección del servicio<input type="url" name="endpoint" value="${esc(S.settings.aiEndpoint || AI_ENDPOINT_DEFAULT)}" placeholder="https://impulso-ia.tu-cuenta.workers.dev"></label>
         <label style="display:flex;gap:10px;align-items:center" class="small"><input type="checkbox" name="consent" ${S.settings.aiConsent ? 'checked' : ''} style="width:20px;height:20px"> Acepto enviar títulos y duraciones de mis tareas para recibir propuestas</label>
         <div class="btn-row"><button class="btn">Guardar</button><button type="button" class="btn ghost" data-a="probarIA">Probar conexión</button></div>
@@ -1106,12 +1106,12 @@
     return `${header('Acerca de IMPULSO', '', { back: true })}
     <div class="content">
       <section class="card about">
-        <img src="img/upds-isologo.png" alt="Isologo de la Universidad Privada Domingo Savio">
+        <img src="icons/icon-192.png" alt="Ícono de IMPULSO" width="72" height="72">
         <h2>IMPULSO</h2>
-        <p class="lema-upds">Organiza lo que importa. Cumple lo que te propones.</p>
-        <p class="small">Proyecto de estudiantes de la Carrera de Psicología · Facultad de Ciencias de la Salud · Materia: Emprendedurismo · La Paz, 2026.</p>
-        <p class="small muted">Basado en la investigación “Sin excusas: la psicología de la autodisciplina” (Tracy, 2011; Steel, 2007; Sirois y Pychyl, 2013; Gollwitzer, 1999; Wood y Neal, 2007; Cialdini, 2001).</p>
-        <p class="lema-upds">Profesionales <b>+</b> humanos</p>
+        <p class="lema-app">Organiza lo que importa. Cumple lo que te propones.</p>
+        <p class="small">Sistema de organización personal y entrenamiento de la autodisciplina. Versión piloto · La Paz, Bolivia.</p>
+        <p class="small muted">Basado en investigación psicológica sobre autodisciplina y procrastinación (Tracy, 2011; Steel, 2007; Sirois y Pychyl, 2013; Gollwitzer, 1999; Wood y Neal, 2007; Cialdini, 2001).</p>
+        <p class="small muted">© 2026 IMPULSO. Todos los derechos reservados.</p>
       </section>
       <section class="card"><h3>Cómo te ayuda</h3>
         <ul class="small" style="padding-left:18px;margin:0">

@@ -1,4 +1,4 @@
-/* IMPULSO · línea gráfica basada en el Manual de Identidad Corporativa UPDS 2024 */
+/* IMPULSO · línea gráfica: paleta del kit IMPULSO · © 2026 IMPULSO. Todos los derechos reservados. */
 @font-face { font-family: 'Montserrat'; font-style: normal; font-weight: 600; font-display: swap; src: url('fonts/montserrat-latin-600-normal.woff2') format('woff2'); }
 @font-face { font-family: 'Montserrat'; font-style: normal; font-weight: 700; font-display: swap; src: url('fonts/montserrat-latin-700-normal.woff2') format('woff2'); }
 :root {
@@ -297,9 +297,9 @@ textarea { min-height: 80px; resize: vertical; }
 .menu b { display: block; font-family: var(--titulo); }
 
 .about { text-align: center; display: grid; gap: 10px; justify-items: center; border-top: 4px solid var(--salud); }
-.about img { width: 140px; height: auto; }
-.lema-upds { font-family: var(--titulo); color: var(--azul-oscuro); font-weight: 600; }
-.lema-upds b { color: var(--azul); font-size: 1.2em; }
+.about img { width: 72px; height: 72px; border-radius: 18px; }
+.lema-app { font-family: var(--titulo); color: var(--azul-oscuro); font-weight: 600; }
+.lema-app b { color: var(--azul); font-size: 1.2em; }
 
 .chart-bars { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 8px; align-items: end; height: 140px; padding-top: 8px; }
 .chart-bars .col { display: grid; gap: 4px; justify-items: center; align-content: end; height: 100%; }

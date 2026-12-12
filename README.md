@@ -3,7 +3,9 @@
 **Organiza lo que importa. Cumple lo que te propones.**
 
 Aplicación web instalable (PWA) para fortalecer la autodisciplina y reducir la procrastinación.
-Proyecto académico de la materia Emprendedurismo · Carrera de Psicología · Facultad de Ciencias de la Salud · Universidad Privada Domingo Savio · La Paz, 2026.
+Versión piloto · La Paz, Bolivia.
+
+© 2026 IMPULSO. Todos los derechos reservados.
 
 ## Qué incluye
 
@@ -47,11 +49,11 @@ En el primer ingreso, la pantalla del plan ofrece **Cargar ejemplo**. También e
 | Archivo | Función |
 |---|---|
 | `index.html` | Estructura de la app |
-| `styles.css` | Línea gráfica (colores y tipografía UPDS) |
+| `styles.css` | Línea gráfica (paleta del kit IMPULSO y tipografía Montserrat) |
 | `app.js` | Toda la lógica de la app |
 | `manifest.json` | Nombre, ícono y colores para instalarla |
 | `sw.js` | Funcionamiento sin internet y apertura desde notificaciones |
-| `icons/`, `img/`, `fonts/` | Íconos, isologo UPDS y tipografía Montserrat (licencia OFL) |
+| `icons/`, `fonts/` | Íconos y tipografía Montserrat (licencia OFL) |
 
 ## Siguientes etapas
 

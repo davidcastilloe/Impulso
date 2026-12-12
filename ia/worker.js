@@ -16,7 +16,7 @@
  * No guarda ningún dato: recibe, consulta a la IA y responde.
  */
 
-const VERSION = '2.1';
+const VERSION = '2.2';
 const FECHA = /^\d{4}-\d{2}-\d{2}$/;
 const HORA = /^\d{2}:\d{2}$/;
 const txt = (v, n) => String(v == null ? '' : v).slice(0, n);
@@ -182,7 +182,7 @@ async function chat(body, ia) {
     .filter((m) => m.parts[0].text.trim());
   if (!mensajes.length || mensajes[mensajes.length - 1].role !== 'user') throw Object.assign(new Error('Falta el mensaje del usuario'), { status: 400 });
 
-  const sistema = `Eres el asistente de organización de IMPULSO, una app creada por estudiantes de Psicología de la UPDS (La Paz, Bolivia) para fortalecer la autodisciplina y reducir la procrastinación.
+  const sistema = `Eres el asistente de organización de IMPULSO, una app creada en La Paz, Bolivia, para fortalecer la autodisciplina y reducir la procrastinación.
 Tu trabajo, siempre vinculado a las tareas y metas de su planificación:
 - Organizar tareas y proponer una distribución realista según su disponibilidad.
 - Descomponer metas grandes en pasos de 5 a 25 minutos.
