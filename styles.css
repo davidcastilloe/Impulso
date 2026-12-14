@@ -337,3 +337,6 @@ details.help summary { cursor: pointer; font-weight: 700; color: var(--azul-oscu
 .composer textarea { min-height: 48px; max-height: 140px; resize: none; }
 a.banner { color: var(--azul-oscuro); }
 .compromiso { border-top: 4px solid var(--azul); }
+
+.reset-card { border: 1px solid #F3C4C0; background: #FFF7F6; }
+.reset-card h3 { color: #B42318; }

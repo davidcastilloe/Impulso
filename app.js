@@ -1097,7 +1097,10 @@
         <p class="small muted">Todo se guarda solo en este dispositivo. Exporta una copia para pasarla a otro celular.</p>
         <div class="btn-row"><button class="btn ghost" data-a="exportar">Exportar copia</button><label class="btn ghost" style="cursor:pointer">Importar copia<input type="file" accept="application/json" data-ch="importar" class="sr-only"></label>
         <button class="btn ghost" data-a="exportarIcsSemana">Semana al calendario (.ics)</button></div>
-        <div class="btn-row"><button class="btn ghost" data-a="demo">Cargar datos de ejemplo</button><button class="btn danger" data-a="borrarTodo">Borrar todos mis datos</button></div></section>
+        <div class="btn-row"><button class="btn ghost" data-a="demo">Cargar datos de ejemplo</button></div></section>
+      <section class="card form reset-card"><h3>Empezar de cero</h3>
+        <p class="small muted">Elimina tu perfil, áreas, metas, tareas, historial, compromisos y conversaciones con el asistente, y vuelve a la configuración inicial. Si quieres conservar algo, primero usa “Exportar copia”.</p>
+        <button class="btn danger" data-a="borrarTodo">Eliminar todo y empezar de cero</button></section>
       <p class="small muted" style="text-align:center">IMPULSO ${APP_VERSION}</p>
     </div>`;
   }
@@ -1616,7 +1619,12 @@
     },
     exportar() { download(`impulso-copia-${today()}.json`, JSON.stringify(S, null, 2), 'application/json'); },
     borrarTodo() {
-      ask('¿Borrar todos tus datos de IMPULSO en este dispositivo? No se puede deshacer.', 'Borrar todo', () => { S = defaultState(); save(); location.hash = '#bienvenida'; render(); }, true);
+      ask('¿Eliminar todos tus datos de IMPULSO en este dispositivo y empezar de cero? Se borrarán tu perfil, áreas, metas, tareas e historial. No se puede deshacer.', 'Eliminar todo', () => {
+        try { localStorage.removeItem(KEY); } catch (e) { /* sin almacenamiento */ }
+        S = defaultState(); save();
+        location.hash = '#bienvenida';
+        setTimeout(() => location.reload(), 50); // reinicia también los avisos programados
+      }, true);
     }
   };
 
