@@ -301,8 +301,28 @@ a{color:var(--azul)}
 .apk p{margin:0;font-size:15px}
 @media(max-width:860px){.inst .wrap{grid-template-columns:1fr;justify-items:start}.os{grid-template-columns:1fr}}
 </style>
+<style>
+.share .wrap{display:grid;grid-template-columns:auto 1fr;gap:40px;align-items:center}
+.share .qr{box-shadow:0 8px 24px rgba(55,36,91,.15);border:1px solid var(--line)}
+.share .url{font:600 17px Montserrat,Arial,sans-serif;color:var(--navy);word-break:break-all;margin:8px 0 16px}
+@media(max-width:860px){.share .wrap{grid-template-columns:1fr;justify-items:start}}
+</style>
+<section class="band share" id="compartir"><div class="wrap">
+  <div class="qr"><img src="assets/qr-web.svg" alt="Código QR para entrar a la página web de IMPULSO"><p>Escanea para ver esta página</p></div>
+  <div>
+    <p class="kicker">Comparte IMPULSO</p>
+    <h2>Lleva esta página a cualquier celular</h2>
+    <p class="lead">Escanea el código con la cámara del celular o comparte el enlace con quien lo necesite.</p>
+    <p class="url">davidcastilloe.github.io/Impulso/web</p>
+    <div class="btn-row" style="display:flex;flex-wrap:wrap;gap:12px"><button type="button" class="btn primary" id="copiar-web">Copiar enlace</button><a class="btn dark" href="assets/qr-web.svg" download="IMPULSO-QR-web.svg">Descargar QR</a></div>
+    <p id="copiado" style="min-height:1.4em;font-size:15px;color:var(--ink2)" aria-live="polite"></p>
+  </div>
+</div></section>
+<script>
+document.getElementById('copiar-web').addEventListener('click',async()=>{const u='https://davidcastilloe.github.io/Impulso/web/',o=document.getElementById('copiado');try{if(navigator.share&&matchMedia('(pointer:coarse)').matches){await navigator.share({title:'IMPULSO',url:u});return}await navigator.clipboard.writeText(u);o.textContent='Enlace copiado.'}catch(e){o.textContent=u}});
+</script>
 <section class="band inst" id="instalar"><div class="wrap">
-  <div class="qr"><img src="assets/qr-app.svg" alt="Código QR para abrir la app IMPULSO"><p>Escanea con tu celular</p></div>
+  <div class="qr"><img src="assets/qr-app.svg" alt="Código QR para abrir la app IMPULSO"><p>Escanea para abrir la app</p></div>
   <div>
     <p class="kicker" style="color:var(--celeste)">Gratis · Android (también en APK), iPhone y computadora</p>
     <h2>Instala IMPULSO en un minuto</h2>
